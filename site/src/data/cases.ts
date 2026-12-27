@@ -25,12 +25,71 @@ export interface CaseStudy {
   results: Result[];
 }
 
-const DOCS_REAL = 'Documents are read by pattern-matching code in the page. Every value carries a citation to its source line, and extraction is scored against hand-labelled answers kept in a separate file. No language model is called.';
+const DOCS_REAL = 'Documents are read by pattern-matching code in the page. Every value carries a citation to its source line, and extraction is scored against hand-labeled answers kept in a separate file. No language model is called.';
 
 /* edges written as 'a>b' pairs to keep the tables short */
 const E = (...pairs: string[]): FlowEdge[] => pairs.map(p => { const [from, to] = p.split('>'); return { from, to }; });
 
 export const CASES: Record<string, CaseStudy> = {
+  'family-office-portfolio': {
+    plain: 'A fictional family with $620m, a company of its own, a trust, a partnership, a foundation and seventeen holdings. The application puts all of it on one page, compares ways to divide it, judges the managers after fees, and shows how much cash the private funds will ask for. Everything is calculated in the browser.',
+    nature: 'Working application on fictional data. The family, its managers and its holdings do not exist; every calculation runs in the browser.',
+    baseCase: 'Base case: the fictional Hollowell family, $620m in 17 holdings at 30 September 2026, spending $14m a year.',
+    problem: [
+      'A wealthy family is not a small endowment. It pays tax, it spends from the portfolio, much of its wealth often sits in one company, and its accounts belong to different legal owners. Reports arrive from every manager separately, so nobody sees the whole.',
+      'The questions are simple to ask and hard to answer: does this mix fit us, which managers are worth their fees, and can we pay the capital calls if markets fall first?'
+    ],
+    built: [
+      'Total wealth adds up every holding by asset class and by legal owner, against a policy with ranges. Asset allocation compares six mixes after tax, spending and inflation, on the same simulated years, with what each would lose in a crisis.',
+      'Managers are measured against their own benchmark after fees, tested for chance, and compared with each other to find two that make the same bet. Hedge funds are opened up to show how much stock market is inside. Private equity is projected fund by fund, so the family sees calls, distributions and cash cover years ahead.'
+    ],
+    pieces: ['Total wealth by owner', 'After-tax allocation', 'Simulated wealth after spending', 'Manager scorecard', 'Overlap between managers', 'Private equity cash plan'],
+    tabs: ['Total wealth', 'Asset allocation', 'Managers', 'Hedge funds and private equity'],
+    flow: {
+      caption: 'Holdings, policy and spending become three answers: does the mix fit, who earns the fees, and is there enough cash. A person decides.',
+      nodes: [
+        { id: 'hol', label: 'Holdings', sub: '17, four owners', kind: 'input', note: 'Every account and fund of the family, by legal owner.' },
+        { id: 'pol', label: 'Policy', sub: 'targets and ranges', kind: 'input', note: 'How much of each asset class the family wants to own.' },
+        { id: 'fam', label: 'The family', sub: 'spending, tax, years', kind: 'input', note: 'What it spends each year, and how far ahead it plans.' },
+        { id: 'ret', label: 'Manager returns', sub: 'five years, after fees', kind: 'input', note: 'Monthly returns of each fictional manager and its benchmark.' },
+        { id: 'mix', label: 'Mixes', sub: 'after tax', kind: 'model', note: 'Return, risk, a crisis, and the chance to keep the value of the wealth.' },
+        { id: 'mgr', label: 'Managers', sub: 'skill and overlap', kind: 'model', note: 'Results against the benchmark, the role of chance, and twins.' },
+        { id: 'alt', label: 'Private funds', sub: 'calls and distributions', kind: 'model', note: 'Each fund projected from where it stands today.' },
+        { id: 'chk', label: 'Cash after a crisis', sub: 'two years of needs', kind: 'check', note: 'Money that can be sold in 30 days against spending and capital calls.' },
+        { id: 'per', label: 'Family and advisor', kind: 'human', note: 'They decide. The tool cannot trade.' },
+        { id: 'out', label: 'Family review', kind: 'output', note: 'A report and tables to take to the meeting.' }
+      ],
+      edges: E('hol>mix', 'pol>mix', 'fam>mix', 'hol>mgr', 'ret>mgr', 'hol>alt', 'mix>per', 'mgr>per', 'alt>chk', 'fam>chk', 'chk>per', 'per>out')
+    },
+    hood: [
+      { title: 'Allocation and spending', hint: 'after tax, in today’s dollars', paras: [
+        'Each asset class carries an expected return, a risk and a yearly tax drag. Municipal bonds are mostly free of federal tax; private credit and hedge funds are taxed at high rates. That changes which mix looks best.',
+        'Wealth is simulated 2,000 times. Every mix lives through the same random years, so a difference between two mixes comes from the mixes and not from luck.'
+      ] },
+      { title: 'Managers', hint: 'fees, chance, twins', paras: [
+        'A manager is compared with its own benchmark after fees. The result is then tested: how likely is it that luck alone explains it? Returns against the benchmark are also compared between managers, because two funds with different names can hold the same bet.'
+      ] },
+      { title: 'Private equity', hint: 'Takahashi and Alexander', paras: [
+        'Each fund starts from what it has called, paid back and is worth today. A share of the uncalled money is called every year, the value grows, and distributions rise with the age of the fund.'
+      ] },
+      { title: 'Formulas', formulas: [
+        'after-tax return = sum w_i (mu_i - tax_i),   risk = sqrt(w\' Sigma w)',
+        'W(t+1) = (W(t) - spending) x (1 + r) / (1 + inflation)',
+        't = mean(excess) / (sd(excess) / sqrt(n))',
+        'call = rate x uncalled,   distribution = (age / life)^bow x value'
+      ] },
+      { title: 'Assumptions and limits', list: [
+        'Tax is one yearly figure for each asset class. A real plan looks at each owner, each tax lot and each state.',
+        'Five years of monthly returns are short, so a verdict is a reason for a conversation and not a decision.',
+        'Private assets carry their true risk in the calculation, not the smoothed one that appears in statements.'
+      ] }
+    ],
+    results: [
+      { value: '12.6%', label: 'Of the wealth in one single company', detail: 'The policy allows 8%. It is the largest single risk of the family, larger than any manager.' },
+      { value: '$9.2m', label: 'Fees in one year', detail: 'That is 1.48% of total wealth. Two managers the scorecard would replace cost $0.8m of it.' },
+      { value: '4.0x', label: 'Cash cover after a crisis', detail: 'What can still be sold in 30 days covers two years of spending and capital calls about four times.' }
+    ]
+  },
   'portfolio-risk-performance': {
     plain: 'A risk and performance report for a made-up $2bn multi-asset fund with 15 managers. It shows which asset classes, factors and managers drive the fund\'s risk, explains each year\'s return against the policy benchmark, and corrects the smoothed valuations of the private assets before they enter the risk numbers.',
     nature: 'Working application on synthetic data. The fund, its managers and every return are made up; every figure is computed in the browser from 60 months of seeded returns.',
@@ -102,41 +161,41 @@ export const CASES: Record<string, CaseStudy> = {
 
   'allocation-lab': {
     plain: 'An endowment of about $880m, with private equity, hedge funds and real estate in its mix, sets its long-term asset allocation. The lab finds the best portfolio for its risk inside the policy ranges, compares a total portfolio approach with fixed targets, tests liquidity after a crisis-sized fall, and checks the policy documents and the proposed trades before anything is released.',
-    nature: `Working application on synthetic data. The endowment and its documents are made up, and the optimisation, stress tests and checks run in the browser. ${DOCS_REAL}`,
+    nature: `Working application on synthetic data. The endowment and its documents are made up, and the optimization, stress tests and checks run in the browser. ${DOCS_REAL}`,
     baseCase: 'Synthetic data, fixed seed 100, as of 30 Sep 2026.',
     problem: [
       'An endowment\'s asset mix decides most of its long-run result, and it has to keep paying for spending and capital calls through a crisis. Private assets make the choice harder: their reported risk is too low, and they cannot be sold to rebalance.',
       'Committees also choose a method. Fixed targets per asset class are simple to monitor. A total portfolio approach instead judges every change by what it adds to the whole portfolio, against a reference portfolio and an active risk budget. The two can reach different answers on the same change.'
     ],
     built: [
-      'The optimiser maximises the Sharpe ratio, or minimises variance, or hits a target volatility, inside the policy ranges, with desmoothed private risk and a test that liquid assets still cover projected capital calls and spending after a GFC-sized stress. Expected returns come from capital market assumptions or from a Black-Litterman posterior whose views can be edited. A resampled frontier shows how fragile the optimum is.',
+      'The optimizer maximizes the Sharpe ratio, or minimizes variance, or hits a target volatility, inside the policy ranges, with desmoothed private risk and a test that liquid assets still cover projected capital calls and spending after a GFC-sized stress. Expected returns come from capital market assumptions or from a Black-Litterman posterior whose views can be edited. A resampled frontier shows how fragile the optimum is.',
       'A total portfolio tab runs the same portfolio both ways and lists the candidate changes on which they disagree. Under the hood I built a document pipeline that reads a made-up investment policy statement, committee minutes and a custodian report, cites every value to its source line, flags conflicts between them and blocks a trade list that breaks the policy. Each flag and trade list waits for a person to approve it.'
     ],
-    pieces: ['Constrained optimiser', 'Black-Litterman views', 'Resampled frontier', 'Total portfolio test', 'Liquidity after stress', 'Cited document extraction', 'Trade gate', 'Evaluation against labels'],
+    pieces: ['Constrained optimizer', 'Black-Litterman views', 'Resampled frontier', 'Total portfolio test', 'Liquidity after stress', 'Cited document extraction', 'Trade gate', 'Evaluation against labels'],
     tabs: ['Optimize', 'Total portfolio', 'Stress and liquidity'],
     flow: {
-      caption: 'Policy documents and market assumptions feed an optimiser bounded by policy and liquidity; a trade list is released only after the gate and a person approve it.',
+      caption: 'Policy documents and market assumptions feed an optimizer bounded by policy and liquidity; a trade list is released only after the gate and a person approve it.',
       nodes: [
         { id: 'doc', label: 'Policy documents', sub: 'IPS, minutes, custodian', kind: 'input', note: 'An investment policy statement, committee minutes and a custodian holdings report, all made up.' },
         { id: 'cma', label: 'Market assumptions', sub: 'returns, risk, correlation', kind: 'input', note: 'Capital market assumptions for eight asset classes, with private risk desmoothed.' },
         { id: 'vie', label: 'Views', sub: 'with confidence', kind: 'input', note: 'Editable Black-Litterman views, each with a confidence that sets how far it moves returns.' },
         { id: 'ext', label: 'Cited extraction', sub: '44 fields', kind: 'model', note: 'Targets, ranges, limits and holdings read from the documents, each with a citation to its line.' },
         { id: 'bl', label: 'Black-Litterman', sub: 'posterior returns', kind: 'model', note: 'Blends the returns a market portfolio implies with the views, at the confidence given.' },
-        { id: 'opt', label: 'Optimiser', sub: 'ranges and liquidity', kind: 'model', note: 'Finds the best portfolio for its risk inside the policy ranges that still passes the liquidity test.' },
+        { id: 'opt', label: 'Optimizer', sub: 'ranges and liquidity', kind: 'model', note: 'Finds the best portfolio for its risk inside the policy ranges that still passes the liquidity test.' },
         { id: 'tpa', label: 'Total portfolio test', sub: 'vs 70/30 reference', kind: 'model', note: 'Accepts a change only if it earns its risk at the portfolio\'s own Sharpe ratio and stays inside the 4% active risk budget.' },
         { id: 'pck', label: 'Policy checks', sub: 'sums, ranges, totals', kind: 'check', note: 'Checks that targets sum to 100%, the minutes update the register, and the custodian total adds up.' },
         { id: 'gat', label: 'Trade gate', sub: 'turnover, private, liquidity', kind: 'check', note: 'Blocks a trade list that trades private assets, moves more than 10% of the portfolio or fails liquidity.' },
         { id: 'apr', label: 'Approval', sub: 'flags and trades', kind: 'human', note: 'A person approves or rejects each flag and each trade list that passed the gate.' },
         { id: 'out', label: 'Policy portfolio and trades', kind: 'output', note: 'The chosen mix and the released trade list.' },
-        { id: 'evl', label: 'Evaluation', sub: '44 of 44 fields', kind: 'output', note: 'Extraction accuracy and planted issues caught, scored against labelled answers.' },
+        { id: 'evl', label: 'Evaluation', sub: '44 of 44 fields', kind: 'output', note: 'Extraction accuracy and planted issues caught, scored against labeled answers.' },
         { id: 'aud', label: 'Audit log', sub: 'hash-chained', kind: 'output', note: 'Every extraction, check and decision, chained so later edits show up.' }
       ],
       edges: E('doc>ext', 'cma>opt', 'cma>bl', 'vie>bl', 'bl>opt', 'ext>opt', 'opt>tpa', 'ext>pck', 'ext>evl', 'opt>gat', 'pck>apr', 'gat>apr', 'tpa>out', 'apr>out', 'apr>aud')
     },
     hood: [
-      { title: 'Optimisation', hint: 'objective and constraints', paras: [
-        'Private assets enter the optimiser with Geltner-desmoothed volatility and correlations. The optimiser maximises the Sharpe ratio inside the policy ranges and only accepts portfolios whose liquid assets, after a GFC-sized shock, cover 1.5 times the next 24 months of capital calls and spending.',
-        'Black-Litterman starts from the returns the market portfolio implies and blends in views at the confidence given to each. The resampled frontier averages many optimisations on simulated returns.'
+      { title: 'Optimization', hint: 'objective and constraints', paras: [
+        'Private assets enter the optimizer with Geltner-desmoothed volatility and correlations. The optimizer maximizes the Sharpe ratio inside the policy ranges and only accepts portfolios whose liquid assets, after a GFC-sized shock, cover 1.5 times the next 24 months of capital calls and spending.',
+        'Black-Litterman starts from the returns the market portfolio implies and blends in views at the confidence given to each. The resampled frontier averages many optimizations on simulated returns.'
       ] },
       { title: 'Total portfolio approach', hint: 'reference portfolio and risk budget', paras: [
         'Total portfolio mode measures active risk against a 70/30 reference portfolio and judges each candidate change by what it adds to total risk and return. A change passes if its added return exceeds its added volatility times the portfolio\'s Sharpe ratio, and active risk stays within the 4% budget or falls. A classic allocation asks only whether every bucket ends inside its range.'
@@ -155,7 +214,7 @@ export const CASES: Record<string, CaseStudy> = {
       { title: 'Assumptions and limits', list: [
         'Cash rate 3.75%, spending 4.5%, inflation 2.3% a year; projected capital calls $90m over 24 months; liquidity multiple 1.5x from the policy statement.',
         'Black-Litterman risk aversion 1.9, calibrated on the capital market assumptions; tau 0.05.',
-        'Expected returns are assumptions, and the optimiser is sensitive to them.',
+        'Expected returns are assumptions, and the optimizer is sensitive to them.',
         'Private marks lag public markets, so private weights after a fall are estimates.'
       ] }
     ],
@@ -247,7 +306,7 @@ export const CASES: Record<string, CaseStudy> = {
         { id: 'pan', label: 'Synthetic market', sub: 'known premia, delistings', kind: 'input', note: 'Sixty listed stocks at a time over 30 years, with four premia set in advance and regime switches.' },
         { id: 'set', label: 'Research settings', sub: 'costs, borrow, targets', kind: 'input', note: '15 bps trading cost, 50 bps borrow, an 8% volatility target and a 6% position limit.' },
         { id: 'sig', label: 'Signals', sub: 'data through t-1', kind: 'model', note: 'Momentum, time-series momentum, reversal, value and low volatility, each built only from earlier months.' },
-        { id: 'bk', label: 'Books and costs', sub: 'rank-weighted long-short', kind: 'model', note: 'Long-short books charged for turnover and borrow, so every figure is net unless labelled gross.' },
+        { id: 'bk', label: 'Books and costs', sub: 'rank-weighted long-short', kind: 'model', note: 'Long-short books charged for turnover and borrow, so every figure is net unless labeled gross.' },
         { id: 'wf', label: 'Walk-forward fit', sub: '3 folds from 2011', kind: 'model', note: 'Weights fitted on each training window and tested on the next five years, never overlapping.' },
         { id: 'bia', label: 'Bias guards', sub: 'look-ahead, survivorship', kind: 'check', note: 'Changing every later return must leave today\'s weights unchanged; delisted stocks stay in the data.' },
         { id: 'rob', label: 'Robustness tests', sub: 'DSR, Holm, placebo, bootstrap', kind: 'check', note: 'Deflates the Sharpe ratio for 32 trials and compares the result with 50 noise signals.' },
@@ -370,7 +429,7 @@ export const CASES: Record<string, CaseStudy> = {
       nodes: [
         { id: 'tsk', label: 'Task and role', sub: 'question or action', kind: 'input', note: 'A question or an action from a person or an evaluation case, with the role it runs as.' },
         { id: 'kb', label: 'Knowledge base', sub: '11 docs, access per doc', kind: 'input', note: 'Made-up handbook, runbooks and policies, each readable only by some roles.' },
-        { id: 'cas', label: 'Evaluation cases', sub: '38 with gold answers', kind: 'input', note: 'Factual, numeric, action, refusal, injection and access cases, each with its expected behaviour.' },
+        { id: 'cas', label: 'Evaluation cases', sub: '38 with gold answers', kind: 'input', note: 'Factual, numeric, action, refusal, injection and access cases, each with its expected behavior.' },
         { id: 'orc', label: 'Orchestrator', sub: 'routes and returns', kind: 'model', note: 'Receives the task and role, calls each component and assembles the reply.' },
         { id: 'pln', label: 'Planner', sub: 'rule-based stand-in', kind: 'model', note: 'Routes by pattern: an answer, a calculation, a status check or a side-effect tool. No model is called.' },
         { id: 'ret', label: 'Retriever', sub: 'BM25, access, rerank', kind: 'model', note: 'Scores every chunk, drops those the role may not read, and reranks the rest.' },
@@ -484,7 +543,7 @@ export const CASES: Record<string, CaseStudy> = {
     ],
     built: [
       'The track record tab measures concentration and the loss ratio, and splits each deal\'s gain into EBITDA growth, the change in multiple and debt paydown. The net returns tab rebuilds net returns from the deals and stated fees with a whole-fund waterfall, removes the subscription line and checks whether top-quartile funds stay top quartile. The hedge fund tab runs a style regression, unwinds smoothing and tests skill with a block bootstrap.',
-      'Under the hood a DDQ, three letters and the hedge fund\'s documents are read with citations, and every claim is checked against the data. Contradictions, such as a DDQ that says there are no realised losses, are flagged and wait for approval before they become inputs to the memo.'
+      'Under the hood a DDQ, three letters and the hedge fund\'s documents are read with citations, and every claim is checked against the data. Contradictions, such as a DDQ that says there are no realized losses, are flagged and wait for approval before they become inputs to the memo.'
     ],
     pieces: ['Deal-level attribution', 'Value bridge', 'Net return rebuild', 'Quartile persistence', 'Style analysis and unsmoothing', 'Bootstrapped alpha', 'Claim checks against data'],
     tabs: ['Track record', 'Net returns and drift', 'Hedge funds'],
@@ -768,7 +827,7 @@ export const CASES: Record<string, CaseStudy> = {
       ] },
       { title: 'Assumptions and limits', list: [
         'Public equity return for the quarter -4%; continuation vehicle gross multiple 2.3x in the GP case, 1.7x house case, 1.2x downside.',
-        'The vehicle is modelled as one exit after the hold. Extensions show up as longer holds at the same multiple.',
+        'The vehicle is treated as one exit after the hold. Extensions show up as longer holds at the same multiple.',
         'The public market return for the quarter is an assumption.'
       ] }
     ],

@@ -1,0 +1,24 @@
+{
+  "limits": [
+    "The mixing is the one of the firmware on the project page, tested against its C source. The drone here does not fly: it is shown at a fixed lean, and it sinks or rises only a little.",
+    "Real motors need a moment to follow. This lesson shows where they end up.",
+    "The arrows show how hard each motor pulls, as a share of the most it can give."
+  ],
+  "claims": [
+    { "id": "drawing", "kind": "illustrative", "steps": [0, 1, 2, 3, 4], "text": "A drone with four propellers seen from behind. An arrow over each motor shows its pull, a ring shows which way its propeller turns. Two turn one way, two the other.", "basis": "Drawn for this site with the drone of the simulation." },
+    { "id": "hover", "kind": "derived", "steps": [0, 1, 2], "when": "preset", "text": "Four numbers are all that the drone can change. The sum of the four pulls is the lift.", "basis": "Each motor gets lift ± lean to the side ± lean forward ± turn. The plus and minus signs cancel in the sum.", "checks": [{ "field": "gotLift", "eq": 40 }] },
+    { "id": "lean", "kind": "derived", "steps": [1], "when": "preset", "variant": "firmware", "text": "The left motors go up to 55 percent and the right ones down to 25 percent. The lift stays at 40 percent.", "basis": "40 + 15 = 55 and 40 − 15 = 25. The mean of 55, 55, 25 and 25 is 40.", "checks": [{ "field": "frontLeft", "eq": 55 }, { "field": "frontRight", "eq": 25 }, { "field": "gotLift", "eq": 40 }] },
+    { "id": "twist", "kind": "derived", "steps": [2], "when": "preset", "variant": "firmware", "text": "Two motors on one diagonal go up to 50 percent, the other two down to 30 percent. The twist of the propellers no longer cancels, so the drone turns, with the same lift and without leaning.", "basis": "40 + 10 = 50 and 40 − 10 = 30 on the diagonals. A motor that speeds up a propeller is itself pushed the other way.", "checks": [{ "field": "frontRight", "eq": 50 }, { "field": "frontLeft", "eq": 30 }, { "field": "gotLift", "eq": 40 }] },
+    { "id": "limit", "kind": "derived", "steps": [3], "when": "preset", "variant": "firmware", "text": "One motor would need 120 percent. The firmware lowers the lift from 85 percent to 65 percent and keeps the whole balance.", "basis": "85 + 25 + 10 = 120. With 100 − 25 − 10 = 65 percent of lift, the strongest motor needs exactly 100.", "checks": [{ "field": "wantedMost", "eq": 120 }, { "field": "gotLift", "eq": 65 }, { "field": "balance", "eq": 100 }] },
+    { "id": "spin", "kind": "derived", "steps": [4], "when": "success", "text": "Only the wish to turn is left. One diagonal works harder than the other, so the drone turns around its own middle, and the lift stays the same.", "basis": "Without a wish to lean, both sides and both ends pull equally.", "checks": [{ "field": "roll", "eq": 0 }, { "field": "pitch", "eq": 0 }, { "field": "turning", "eq": true }, { "field": "gotLift", "eq": 40 }, { "field": "balance", "eq": 100 }] }
+  ],
+  "cases": [
+    { "id": "hovering", "claim": "hover", "step": 0, "variant": "firmware", "params": {}, "basis": "Four times 40 percent.", "checks": [{ "field": "gotLift", "eq": 40 }, { "field": "frontRight", "eq": 40 }] },
+    { "id": "lean-right", "claim": "lean", "step": 1, "variant": "firmware", "params": { "lift": 40, "roll": 15 }, "basis": "40 ± 15.", "checks": [{ "field": "frontLeft", "eq": 55 }, { "field": "frontRight", "eq": 25 }, { "field": "gotLift", "eq": 40 }] },
+    { "id": "turn-only", "claim": "twist", "step": 2, "variant": "firmware", "params": { "lift": 40, "yaw": 10 }, "basis": "40 ± 10 on the diagonals.", "checks": [{ "field": "frontRight", "eq": 50 }, { "field": "frontLeft", "eq": 30 }, { "field": "gotLift", "eq": 40 }] },
+    { "id": "too-much", "claim": "limit", "step": 3, "variant": "firmware", "params": { "lift": 85, "roll": 25, "yaw": 10 }, "basis": "120 percent is not possible, so the lift gives way.", "checks": [{ "field": "wantedMost", "eq": 120 }, { "field": "gotLift", "eq": 65 }, { "field": "balance", "eq": 100 }] },
+    { "id": "turns-in-place", "claim": "spin", "step": 4, "variant": "firmware", "params": { "lift": 40, "roll": 0, "pitch": 0, "yaw": 10 }, "accepted": true, "basis": "Only the diagonals differ.", "checks": [{ "field": "gotLift", "eq": 40 }, { "field": "balance", "eq": 100 }, { "field": "turning", "eq": true }, { "field": "turns", "eq": 10 }] },
+    { "id": "still-leans", "claim": "spin", "step": 4, "variant": "firmware", "params": { "lift": 40, "roll": 15, "pitch": 0, "yaw": 10 }, "accepted": false, "basis": "It turns, but it also leans to the side.", "checks": [{ "field": "turns", "eq": 10 }] },
+    { "id": "does-nothing", "claim": "spin", "step": 4, "variant": "firmware", "params": { "lift": 40, "roll": 0, "pitch": 0, "yaw": 0 }, "accepted": false, "basis": "Four equal motors only hold it up.", "checks": [{ "field": "turns", "eq": 0 }] }
+  ]
+}

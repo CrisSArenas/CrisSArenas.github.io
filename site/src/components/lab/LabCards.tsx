@@ -44,13 +44,13 @@ export function LabCard({ item }: { item: LabItem }) {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[color-mix(in_srgb,var(--c-card)_70%,transparent)] to-transparent" aria-hidden="true" />
       </div>
       <div className="flex flex-1 flex-col p-6">
-        <KindBadge kind={item.kind} />
-        <h4 className="mt-3 text-[1.1rem] font-semibold tracking-tight text-ink">
+        <KindBadge kind="Independent project" />
+        <h3 className="mt-3 text-[1.1rem] font-semibold tracking-tight text-ink">
           <a href={item.href} className="no-underline after:absolute after:inset-0 after:content-['']">{item.title}</a>
-        </h4>
+        </h3>
         <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted">{item.summary}</p>
         <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Topics">{item.tags.map(t => <li key={t}><Tag>{t}</Tag></li>)}</ul>
-        <span className="mt-5 inline-flex items-center gap-2 text-[13.5px] font-medium text-teal">{sim ? 'Open the simulator' : 'Read the write-up'} <Arrow /></span>
+        <span className="mt-5 inline-flex items-center gap-2 text-[13.5px] font-medium text-teal">{sim ? 'Open the simulator' : 'See how it was built'} <Arrow /></span>
       </div>
     </motion.article>
   );

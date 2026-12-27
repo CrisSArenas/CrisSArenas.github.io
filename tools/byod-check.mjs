@@ -2,9 +2,10 @@
 // the page accepts the template, rejects the malformed file with a message, and makes no network
 // request carrying the data. Usage: node tools/byod-check.mjs page.html '#dzId=template.csv' ...  (server on :8765)
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const [page, ...zones] = process.argv.slice(2);
 const b = await chromium.launch(); const p = await b.newPage(); const reqs = [], errs = [];
 p.on('pageerror', e => errs.push(e.message));

@@ -2,9 +2,10 @@
 // assets/data/eval-results.js for the AI Systems page. Server on :8765.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const pages = ['private-capital-lab.html', 'allocation-lab.html', 'manager-selection-copilot.html', 'fund-terms-auditor.html', 'multi-strategy-builder.html', 'secondaries-desk.html', 'co-invest-underwriter.html'].filter(p => fs.existsSync(root + p));
 const b = await chromium.launch(), out = [];
 for (const p of pages) {

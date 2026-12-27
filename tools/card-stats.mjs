@@ -5,11 +5,13 @@
 // <!-- ai:ID:start/end --> markers, the card previews and AI key numbers are stamped and checked there too.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const CHECK = process.argv.includes('--check');
 const DEMOS = {
+  fam: 'family-office-portfolio.html',
   pcl: 'private-capital-lab.html', fta: 'fund-terms-auditor.html', coi: 'co-invest-underwriter.html', sec: 'secondaries-desk.html',
   alloc: 'allocation-lab.html', msb: 'multi-strategy-builder.html', msc: 'manager-selection-copilot.html', apm: 'agentic-portfolio-monitor.html',
   prp: 'portfolio-risk-performance.html', arb: 'allocation-rebalancing.html',

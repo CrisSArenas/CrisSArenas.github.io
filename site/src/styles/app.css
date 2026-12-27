@@ -51,6 +51,12 @@
   /* faint engineering grid used behind heroes and diagrams */
   .grid-bg { background-image: linear-gradient(to right, color-mix(in srgb, var(--c-text) 5%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--c-text) 5%, transparent) 1px, transparent 1px); background-size: 48px 48px; }
   .dot-bg { background-image: radial-gradient(color-mix(in srgb, var(--c-text) 10%, transparent) 1px, transparent 1.2px); background-size: 18px 18px; }
+  /* a live 3D view has no frame: it fades into the page on every side */
+  .stage-edge { mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent); mask-composite: intersect; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent); -webkit-mask-composite: source-in; }
+  .switch { appearance: none; flex: none; width: 42px; height: 24px; border-radius: 99px; background: var(--c-chip-border); position: relative; cursor: pointer; transition: background-color .2s; }
+  .switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-page); transition: transform .2s var(--ease-out-quart); }
+  .switch:checked { background: var(--c-green); }
+  .switch:checked::after { transform: translateX(18px); }
   .num { font-variant-numeric: tabular-nums; }
   .link { color: var(--c-green); text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .3s var(--ease-out-quart); }
   .link:hover { background-size: 100% 1px; }

@@ -26,8 +26,8 @@ export function AiSection({ id = 'ai', onPage = false }: { id?: string; onPage?:
     <section id={id} aria-labelledby={`${id}-h`} className="relative py-20 sm:py-28">
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />
       <div className="wrap">
-        <SectionHead id={`${id}-h`} eyebrow={onPage ? 'How they are built' : 'AI engineering'} title="How the agentic systems are built"
-          intro="Four layers, from the agent that plans the work down to the tests that catch regressions. Pick a layer for the plain version; the technical detail sits one click further." />
+        <SectionHead id={`${id}-h`} title="How the agentic systems are built"
+          intro="From the agent that plans the work down to the tests that catch regressions. Pick a layer for the plain version; the technical detail sits one click further." />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10">
           <Reveal>

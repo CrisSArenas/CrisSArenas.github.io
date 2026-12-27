@@ -1,0 +1,24 @@
+{
+  "limits": [
+    "A teaching model: the body moves at a constant height and does not turn, and it takes one step. The robot on the project page is simulated with all its joints, motors and friction, and takes as many steps as it needs.",
+    "The robot is an illustrative machine. It does not belong to a company.",
+    "The motion is shown five times slower than it is. The lines on the floor are 10 centimeters apart."
+  ],
+  "claims": [
+    { "id": "drawing", "kind": "illustrative", "steps": [0, 1, 2, 3, 4], "text": "A four-legged robot that is pushed from the side, the ground between its feet in gold, and the landing spot in teal.", "basis": "Drawn for this site, with the size and the legs of the robot in the simulation." },
+    { "id": "rule", "kind": "derived", "steps": [0, 1, 2, 3], "when": "always", "text": "The spot where a foot stops the body lies ahead of it by its speed times a fixed time. The feet stand 21 centimeters to the side.", "basis": "Inverted pendulum: speed / √(9.81 / 0.47), which is speed × 0.22 seconds. Hip and side link add up to 0.21 meters.", "checks": [{ "field": "sideCm", "eq": 21 }] },
+    { "id": "lean", "kind": "derived", "steps": [1], "when": "preset", "text": "After a push of 0.6 meters a second, the spot is 13 centimeters away, inside the feet. It does not have to step.", "basis": "0.6 / 4.57 = 0.13, less than 0.21.", "checks": [{ "field": "startCm", "eq": 13 }, { "field": "needed", "eq": false }] },
+    { "id": "fall", "kind": "derived", "steps": [2], "when": "preset", "variant": "stand", "text": "After a push of 1.5 meters a second, the spot is 33 centimeters away and the feet reach 21. Without a step it falls.", "basis": "1.5 / 4.57 = 0.33. The feet cannot press outside the ground between them.", "checks": [{ "field": "startCm", "eq": 33 }, { "field": "stands", "eq": false }] },
+    { "id": "ahead", "kind": "derived", "steps": [3], "when": "preset", "variant": "step", "text": "While the legs swing for 0.16 seconds, the spot moves on from 33 to 46 centimeters.", "basis": "0.21 + (0.328 − 0.21) × e^(4.57 × 0.16) = 0.46.", "checks": [{ "field": "startCm", "eq": 33 }, { "field": "landCm", "eq": 46 }, { "field": "stands", "eq": true }] },
+    { "id": "slowest", "kind": "derived", "steps": [4], "when": "success", "text": "0.20 seconds is the slowest step that still works. At 0.22 seconds the leg would have to stretch farther than 37 centimeters.", "basis": "At 2.5 meters a second the leg stretches by the speed at the landing / 4.57, minus 0.21.", "checks": [{ "field": "stands", "eq": true }, { "field": "speed", "eq": 2.5 }, { "field": "time", "eq": 0.2 }, { "field": "reachCm", "eq": 37 }] }
+  ],
+  "cases": [
+    { "id": "size", "claim": "rule", "step": 0, "variant": "step", "params": {}, "basis": "0.09 + 0.12 = 0.21.", "checks": [{ "field": "sideCm", "eq": 21 }] },
+    { "id": "gentle", "claim": "lean", "step": 1, "variant": "step", "params": { "speed": 0.6 }, "basis": "0.6 × 0.219 = 0.13.", "checks": [{ "field": "startCm", "eq": 13 }, { "field": "needed", "eq": false }] },
+    { "id": "no-step", "claim": "fall", "step": 2, "variant": "stand", "params": { "speed": 1.5 }, "basis": "0.33 is more than 0.21.", "checks": [{ "field": "startCm", "eq": 33 }, { "field": "stands", "eq": false }] },
+    { "id": "one-step", "claim": "ahead", "step": 3, "variant": "step", "params": { "speed": 1.5, "time": 0.16 }, "basis": "0.21 + 0.118 × 2.08 = 0.46.", "checks": [{ "field": "startCm", "eq": 33 }, { "field": "landCm", "eq": 46 }, { "field": "stands", "eq": true }] },
+    { "id": "slowest-step", "claim": "slowest", "step": 4, "variant": "step", "params": { "speed": 2.5, "time": 0.2 }, "accepted": true, "basis": "The leg stretches 36 of its 37 centimeters.", "checks": [{ "field": "stands", "eq": true }, { "field": "reachCm", "eq": 37 }] },
+    { "id": "too-slow", "claim": "slowest", "step": 4, "variant": "step", "params": { "speed": 2.5, "time": 0.22 }, "accepted": false, "basis": "The leg would have to stretch 39 centimeters.", "checks": [{ "field": "stands", "eq": false }] },
+    { "id": "faster-than-needed", "claim": "slowest", "step": 4, "variant": "step", "params": { "speed": 2.5, "time": 0.14 }, "accepted": false, "basis": "It works, but it could be slower.", "checks": [{ "field": "stands", "eq": true }] }
+  ]
+}

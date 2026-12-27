@@ -1,38 +1,45 @@
 // Generate one static HTML entry per page into site/ (index.html, work/, ai/, research/, lab/, about/, contact/; gitignored). Each page carries its own title,
 // description and social tags, a readable fallback for crawlers and visitors without JavaScript, and the
-// script that mounts the React page. Case studies are generated from src/data/projects.json.
+// script that mounts the React page. Case studies are generated from src/data/projects.json and
+// independent projects from src/data/engineering.ts.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, '..');
 const www = site; /* pages are generated in place: site/index.html, site/work/..., all gitignored */
 const GEN_DIRS = ['work', 'ai', 'research', 'lab', 'about', 'contact'];
 const data = JSON.parse(fs.readFileSync(path.join(site, 'src/data/projects.json'), 'utf8'));
+const { ENGINEERING: engineering } = await import('../src/data/engineering.ts'), { AGENTS: agents, agentUrl } = await import('../src/data/agents.ts');
 const ORIGIN = 'https://crissarenas.github.io';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const pages = [
-  { url: '/', script: 'home', title: 'Cristian Arenas · Quantitative Investment Management & AI Engineering',
-    desc: 'Cristian Arenas: quantitative investment management and AI engineering. Portfolio management across public and private markets, quantitative research, and agentic AI systems, with working applications.' },
+  { url: '/', script: 'home', title: 'Cristian Arenas · AI Engineering, Quantitative Development & Research',
+    desc: 'Secure agentic AI systems for investment research, due diligence, portfolio construction and risk, with the quantitative development and research behind them. Try to break a live AI agent.' },
   { url: '/work/', script: 'work', title: 'Work · Cristian Arenas',
-    desc: 'Working applications in portfolio management, quantitative research, AI engineering and private markets, each with a case study.' },
-  { url: '/ai/', script: 'ai', title: 'AI Engineering · Cristian Arenas',
-    desc: 'Agentic AI systems built for investment work: working applications, the layers every system is built on, a reference architecture and a deep dive on design, data and production.' },
+    desc: 'AI applied to investing, AI security and quantitative research: working applications with their architecture, tests, security and limits.' },
+  { url: '/ai/', script: 'ai', title: 'AI Engineering & Security · Cristian Arenas',
+    desc: 'Secure agentic AI systems for investment work: AI security, working applications, a reference architecture, and how the systems are designed and run in production.' },
   { url: '/research/', script: 'research', title: 'Research · Cristian Arenas',
-    desc: 'Published research on regime-aware deep learning for multi-asset allocation, investment memos and practitioner notes.' },
-  { url: '/lab/', script: 'lab', title: 'Engineering Lab · Cristian Arenas',
-    desc: 'Robotics, autonomous systems, embedded computing and edge ML, as interactive simulators and technical write-ups.' },
+    desc: 'Research on recoverable decisions under uncertainty and on regime-aware deep learning for multi-asset allocation, with investment memos and practitioner notes.' },
+  { url: '/lab/', script: 'lab', title: 'Robotics & Edge AI · Cristian Arenas',
+    desc: 'Independent projects in robotics, embedded systems and edge AI: a robotic arm you can command, microcontroller firmware, real-time control and models that run on the device.' },
   { url: '/about/', script: 'about', title: 'About · Cristian Arenas',
-    desc: 'Background in institutional investment management, quantitative research and AI systems engineering.' },
+    desc: 'Background in AI engineering, institutional investing, and quantitative development and research.' },
   { url: '/contact/', script: 'contact', title: 'Contact · Cristian Arenas',
     desc: 'Get in touch with Cristian Arenas by email or LinkedIn.' },
+  { url: '/research/recoverability-margins/', script: 'recoverability', title: 'Recoverability Margins · Research · Cristian Arenas', h1: 'Recoverability Margins',
+    desc: 'A decision can pass every risk limit today and leave no way back tomorrow. A paper on keeping a way back, tested on a portfolio and on a simulated robot crossing hidden ice.' },
+  ...engineering.map(p => ({ url: p.url, script: 'project', slug: p.slug, title: `${p.title} · Independent project · Cristian Arenas`, desc: p.summary, h1: p.title })),
+  ...agents.map(a => ({ url: agentUrl(a.slug), script: 'agent', slug: a.slug, title: `${a.title} agent · AI agents · Cristian Arenas`, desc: `${a.does} Follow it step by step, with its tools, its limits and its evidence.`, h1: `${a.title} agent` })),
   ...data.projects.map(p => ({ url: `/work/${p.slug}/`, script: 'case', slug: p.slug, title: `${p.title} · Case study · Cristian Arenas`, desc: p.summary, h1: p.title, live: p.href }))
 ];
 
 function html(p) {
   const rel = '/src/pages/' + p.script + '.tsx';
-  const links = [['/', 'Home'], ['/work/', 'Work'], ['/ai/', 'AI Engineering'], ['/research/', 'Research'], ['/lab/', 'Lab'], ['/about/', 'About'], ['/contact/', 'Contact']];
+  const links = [['/', 'Home'], ['/work/', 'Work'], ['/ai/', 'AI Engineering'], ['/research/', 'Research'], ['/lab/', 'Robotics & Edge AI'], ['/about/', 'About'], ['/contact/', 'Contact']];
   return `<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>

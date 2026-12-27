@@ -7,6 +7,8 @@ import { AREAS, PROJECTS, bySlug, statFor, type Project } from '@/data/projects'
 import { caseFor, type CaseStudy } from '@/data/cases';
 import { ArchitectureDiagram } from '@/components/work/ArchitectureDiagram';
 import { Preview } from '@/components/work/Preview';
+import { Safeguards } from '@/components/work/Safeguards';
+import { SECURITY } from '@/data/security';
 import '@/components/work/work.css';
 
 const ease = [.25, 1, .5, 1] as const;
@@ -136,7 +138,7 @@ function HowItWorks({ p, c }: { p: Project; c: CaseStudy }) {
 
 function Hood({ c }: { c: CaseStudy }) {
   return (
-    <Section n="04" id="hood" title="Under the hood">
+    <Section n="05" id="hood" title="Under the hood">
       <Reveal><p className="m-0 mb-6 max-w-[60ch] text-[15px] leading-relaxed text-muted">Methods, formulas, assumptions and limits, as the application's own How it works panel states them.</p></Reveal>
       <motion.div className="space-y-3" variants={staggerParent} initial="hidden" whileInView="show" viewport={{ once: true, margin: '0px 0px -10% 0px' }}>
         {c.hood.map(h => (
@@ -161,9 +163,17 @@ function Hood({ c }: { c: CaseStudy }) {
   );
 }
 
+function Security({ slug }: { slug: string }) {
+  return (
+    <Section n="04" id="security" title="Security and safety" wide>
+      <Safeguards items={SECURITY[slug]} />
+    </Section>
+  );
+}
+
 function Shows({ p, c }: { p: Project; c: CaseStudy }) {
   return (
-    <Section n="05" id="shows" title="What it shows" wide>
+    <Section n="06" id="shows" title="What it shows" wide>
       <motion.ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-3" variants={staggerParent} initial="hidden" whileInView="show" viewport={{ once: true, margin: '0px 0px -10% 0px' }}>
         {c.results.map((r, i) => (
           <motion.li key={r.label} variants={staggerItem} className={`surface flex flex-col p-6 ${i === 0 ? 'md:bg-panel' : ''}`}>
@@ -239,6 +249,7 @@ function Page() {
       <Problem c={c} />
       <Built c={c} />
       <HowItWorks p={p} c={c} />
+      <Security slug={p.slug} />
       <Hood c={c} />
       <Shows p={p} c={c} />
       <PrevNext p={p} />

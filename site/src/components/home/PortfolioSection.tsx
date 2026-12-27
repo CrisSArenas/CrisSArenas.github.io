@@ -8,7 +8,7 @@ export function PortfolioSection() {
     <section id="portfolio" aria-labelledby="portfolio-h" className="py-20 sm:py-28">
       <div className="wrap">
         <div className="grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-10">
-          <SectionHead id="portfolio-h" eyebrow="Portfolio management" title="How I run a multi-asset portfolio"
+          <SectionHead id="portfolio-h" title="How I run a multi-asset portfolio"
             intro="I've managed multi-asset portfolios reporting directly to the CIO, as part of a team of portfolio managers focused on allocation across public and private markets. Each step below links to a working application that shows it." />
           <div className="mb-12 lg:pb-1">
             <div className="font-mono text-[11px] uppercase tracking-[.12em] text-faint">Asset classes covered</div>
@@ -29,8 +29,7 @@ export function PortfolioSection() {
                 <a href={href} className="step-cell group flex h-full flex-col gap-4 p-6 no-underline sm:p-7">
                   <div className="flex items-center justify-between">
                     <span className="num font-mono text-[12px] text-teal">{s.n}</span>
-                    <span className="h-px flex-1 mx-4 bg-line" aria-hidden="true" />
-                    <span className="font-mono text-[10.5px] uppercase tracking-[.12em] text-faint">Step</span>
+                    <span className="ml-4 h-px flex-1 bg-line" aria-hidden="true" />
                   </div>
                   <h3 className="text-[19px] font-semibold tracking-[-.015em] text-ink">{s.title}</h3>
                   <p className="text-[14.5px] leading-relaxed text-muted">{s.text}</p>

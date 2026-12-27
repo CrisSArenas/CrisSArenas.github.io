@@ -1,0 +1,22 @@
+{
+  "limits": [
+    "A steady wind with one smooth gust. The simulation on the project page adds turbulence, the lag of the motors and a battery that runs down.",
+    "The drone is an illustrative machine of 3.6 kilograms. Its limit of 38 degrees is a choice of the software.",
+    "The arrows are drawn to one scale: a longer arrow is a stronger force."
+  ],
+  "claims": [
+    { "id": "drawing", "kind": "illustrative", "steps": [0, 1, 2, 3, 4], "text": "A drone that faces the wind. Gold is the push of its propellers, teal the part of it that works against the wind, white the part that holds its weight. The camera hangs in a mount that stays level.", "basis": "Drawn for this site with the drone of the simulation." },
+    { "id": "level", "kind": "derived", "steps": [1], "when": "preset", "variant": "hold", "text": "Without wind the drone is level, and its propellers push with 35 newtons, exactly its weight.", "basis": "3.6 × 9.81 = 35.3 newtons.", "checks": [{ "field": "pushN", "eq": 35 }, { "field": "lean", "eq": 0 }] },
+    { "id": "lean", "kind": "derived", "steps": [0, 2], "when": "always", "text": "In a wind of 12 meters a second the drone leans 12 degrees, and 7 newtons of its push hold it against the wind.", "basis": "Drag: (0.03 × 12 + 0.25) × 12 = 7.3 newtons. The angle with the tangent 7.3 / 35.3 is 11.7 degrees.", "checks": [{ "field": "limit", "eq": 38 }] },
+    { "id": "gust", "kind": "derived", "steps": [3], "when": "preset", "variant": "hold", "text": "A gust that adds 6 meters a second needs 22 degrees. The limit is 38.", "basis": "At 18 meters a second: (0.03 × 18 + 0.25) × 18 = 14.2 newtons, and an angle with the tangent 14.2 / 35.3.", "checks": [{ "field": "worstLean", "eq": 22 }, { "field": "limit", "eq": 38 }] },
+    { "id": "home", "kind": "derived", "steps": [4], "when": "success", "text": "15 meters a second is the strongest wind. Flying home at 5 meters a second with a gust of 6, it then leans 37 of its 38 degrees. At 16 it would be carried away.", "basis": "The air passes at 15 + 5 + 6 = 26 meters a second and needs 37.2 degrees. At 27 it is 39.0.", "checks": [{ "field": "holds", "eq": true }, { "field": "worstLean", "eq": 37 }, { "field": "way", "eq": 5 }, { "field": "gust", "eq": 6 }] }
+  ],
+  "cases": [
+    { "id": "still-air", "claim": "level", "step": 1, "variant": "hold", "params": { "wind": 0, "gust": 0 }, "basis": "Only its weight, 35.3 newtons.", "checks": [{ "field": "pushN", "eq": 35 }, { "field": "lean", "eq": 0 }] },
+    { "id": "twelve", "claim": "lean", "step": 2, "variant": "hold", "params": { "wind": 12, "gust": 0 }, "basis": "7.32 / 35.3 = 0.207, and that is 11.7 degrees.", "checks": [{ "field": "lean", "eq": 12 }, { "field": "sideN", "eq": 7 }, { "field": "limit", "eq": 38 }] },
+    { "id": "with-gust", "claim": "gust", "step": 3, "variant": "hold", "params": { "wind": 12, "gust": 6 }, "basis": "14.2 / 35.3 = 0.403, and that is 21.9 degrees.", "checks": [{ "field": "worstLean", "eq": 22 }, { "field": "limit", "eq": 38 }] },
+    { "id": "strongest", "claim": "home", "step": 4, "variant": "home", "params": { "wind": 15, "gust": 6 }, "accepted": true, "basis": "26 meters a second need 37.2 degrees.", "checks": [{ "field": "holds", "eq": true }, { "field": "worstLean", "eq": 37 }, { "field": "way", "eq": 5 }] },
+    { "id": "too-strong", "claim": "home", "step": 4, "variant": "home", "params": { "wind": 16, "gust": 6 }, "accepted": false, "basis": "27 meters a second need 39 degrees.", "checks": [{ "field": "holds", "eq": false }] },
+    { "id": "not-the-most", "claim": "home", "step": 4, "variant": "home", "params": { "wind": 14, "gust": 6 }, "accepted": false, "basis": "It works, but a stronger wind would work too.", "checks": [{ "field": "holds", "eq": true }] }
+  ]
+}

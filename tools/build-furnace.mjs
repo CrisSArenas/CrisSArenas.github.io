@@ -2,7 +2,8 @@
 // Usage: node tools/build-furnace.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'tools/neon-furnace');
 const PARTS = ['core.js', 'art.js', 'gl.js', 'levels.js', 'world.js', 'audio.js', 'anim.js', 'game.js', 'actors.js', 'bosses.js', 'story.js', 'pad.js', 'hud.js'];
 const js = PARTS.map(f => `/* ---- ${f} ---- */\n` + fs.readFileSync(path.join(src, f), 'utf8').trim()).join('\n\n');

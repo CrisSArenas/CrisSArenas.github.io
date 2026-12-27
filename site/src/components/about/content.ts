@@ -22,17 +22,17 @@ export const EXPERTISE: Expertise[] = [
   },
   {
     id: 'quant',
-    title: 'Quantitative research',
+    title: 'Quantitative development and research',
     sentence: 'I apply statistics, optimization, machine learning and deep learning to portfolio construction, risk and systematic strategies.',
-    covers: ['Portfolio optimization', 'Black-Litterman', 'Factor and risk models', 'Performance attribution', 'Backtesting and validation', 'Time series', 'Deep learning'],
+    covers: ['Portfolio optimization', 'Black-Litterman', 'Factor and risk analysis', 'Performance attribution', 'Backtesting and validation', 'Time series', 'Deep learning'],
     tools: ['PyTorch', 'scikit-learn', 'pandas'],
     link: { href: '/research/', label: 'Published research' }
   },
   {
     id: 'ai',
     title: 'AI engineering',
-    sentence: 'I design and build agentic systems with multi-agent orchestration, language model integration, retrieval and evaluation, from architecture through production operations.',
-    covers: ['Agentic AI systems', 'Multi-agent orchestration', 'Retrieval and RAG', 'LLM evaluation'],
+    sentence: 'I design and build agentic systems with multi-agent orchestration, language model integration, retrieval, evaluation and security, from architecture through production operations.',
+    covers: ['Agentic AI systems', 'Multi-agent orchestration', 'Retrieval and RAG', 'LLM evaluation', 'AI security', 'Prompt-injection defense', 'Human approval gates'],
     tools: ['Claude (Anthropic)', 'OpenAI models', 'Open-weight models', 'Claude Agent SDK', 'Claude Code', 'Model Context Protocol', 'LangChain', 'Azure AI Foundry', 'Microsoft 365 Copilot agents', 'Microsoft Graph', 'Entra ID'],
     link: { href: '/work/ai-engineering-lab/', label: 'AI Systems Engineering & Evaluation Lab' }
   },
@@ -82,7 +82,7 @@ export const PM_EXPERIENCE = "I've managed multi-asset portfolios reporting dire
 export const ENGINEERING_SCOPE = 'The systems I build professionally run on private infrastructure and data, so I do not publish their code or internals. The applications on this site are public reconstructions that run in the browser on synthetic data.';
 
 /* margin labels beside each About paragraph (styling aid only; the paragraphs themselves are unchanged) */
-export const PARAGRAPH_LABELS = ['Background', 'Investment', 'Engineering', 'Research', 'Approach'];
+export const PARAGRAPH_LABELS = ['Background', 'Investment', 'Engineering', 'Research', 'Approach', 'Passion'];
 
 /* asset classes named in the approved About text */
 export const ASSET_CLASSES = ['Equities', 'Fixed income', 'Hedge funds', 'Private equity', 'Private credit', 'Real assets'];

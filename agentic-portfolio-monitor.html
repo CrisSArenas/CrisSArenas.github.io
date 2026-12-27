@@ -313,7 +313,7 @@ b,strong{color:var(--text);font-weight:600}
       <li><a href="/work/">Work</a></li>
       <li><a href="/ai/">AI Engineering</a></li>
       <li><a href="/research/">Research</a></li>
-      <li><a href="/lab/">Lab</a></li>
+      <li><a href="/lab/">Robotics &amp; Edge AI</a></li>
       <li><a href="/about/">About</a></li>
       <li><a href="/contact/">Contact</a></li>
     </ul>
@@ -604,13 +604,13 @@ b,strong{color:var(--text);font-weight:600}
     <div class="f-grid">
       <div>
         <div class="f-brand">Cristian Arenas</div>
-        <div class="f-role">Quantitative Investment Management &amp; AI Engineering</div>
+        <div class="f-role">AI Engineering, Quantitative Development &amp; Research</div>
       </div>
       <ul>
         <li><a href="/work/">Work</a></li>
         <li><a href="/ai/">AI Engineering</a></li>
         <li><a href="/research/">Research</a></li>
-        <li><a href="/lab/">Lab</a></li>
+        <li><a href="/lab/">Robotics &amp; Edge AI</a></li>
         <li><a href="/about/">About</a></li>
         <li><a href="/contact/">Contact</a></li>
         <li><a href="/ai-systems.html">AI systems deep dive</a></li>
@@ -691,33 +691,30 @@ function wtxt(i,w){const s=SLEEVE[i];w=w==null?B.w[i]:w;const bad=w>s.hi+1e-9||w
 function resetAll(){
   cycleTimers.forEach(clearTimeout);cycleTimers=[];
   B=clone(START);DAY0=clone(B);CYCLE0=clone(B);
-  findings=[];proposals=[];auditLog=[];lastHash='00000000';cycleNo=0;running=false;
+  findings=[];proposals=[];auditLog=[];lastHash=PM.chain.GENESIS;cycleNo=0;running=false;
   bookVer=0;checkedVer=-1;pid=0;fid=0;tamper=null;FEED=[];LANES={};
   S.auto='propose';S.visited=new Set([1]);
   push('system','book loaded · '+usdm(B.nav),'a');
 }
 
 /* ============================ HASH CHAIN ===============================
-   FNV-1a over (previous digest + entry). It demonstrates chaining; a real
-   implementation would use SHA-256 and sign the head of the chain.       */
-function fnv(str){
-  let h=0x811c9dc5;
-  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
-  return('0000000'+h.toString(16)).slice(-8);
-}
+   SHA-256 over (previous digest + entry), from pm-math.js. The page shows
+   the first eight characters. A production system would also sign the head
+   of the chain and store it somewhere the application cannot write.       */
+const GENESIS=PM.chain.GENESIS;
 function push(actor,msg,cls){
   const seq=auditLog.length+1;
-  lastHash=fnv(lastHash+seq+'|'+actor+'|'+msg);
+  lastHash=PM.sha256(lastHash+seq+'|'+actor+'|'+msg);
   auditLog.push({seq,actor,msg,cls:cls||'t',hash:lastHash});
   verified=false;broken=-1;                        // a verdict covers only the entries it checked
 }
 // Recompute every digest from the start; the first entry whose stored digest
 // no longer matches is where the record was altered.
 function verifyChain(){
-  let h='00000000';
+  let h=GENESIS;
   for(let i=0;i<auditLog.length;i++){
     const e=auditLog[i];
-    h=fnv(h+e.seq+'|'+e.actor+'|'+e.msg);
+    h=PM.sha256(h+e.seq+'|'+e.actor+'|'+e.msg);
     if(h!==e.hash)return i;
   }
   return -1;
@@ -1108,7 +1105,7 @@ function reports(){
     router:'Autonomy &ldquo;'+AUTO_LABEL[S.auto]+'&rdquo;: '+[['auto',modes('auto'),' run automatically'],['manual',modes('manual'),' to a person'],
       ['committee',modes('committee'),' to the committee'],['blocked',modes('blocked'),' blocked'],['shadow',modes('shadow'),' logged only']]
       .filter(x=>x[1]).map(x=>'<b>'+x[1]+'</b>'+x[2]).join(', ')+(proposals.length?'.':'nothing to route.'),
-    audit:'Cycle '+cycleNo+' sealed. Chain head <b>'+lastHash+'</b>.'
+    audit:'Cycle '+cycleNo+' sealed. Chain head <b>'+lastHash.slice(0,8)+'</b>.'
   };
 }
 function runCycle(){
@@ -1323,7 +1320,7 @@ let broken=-1,verified=false;
 function renderAudit(){
   const target=tamper?tamper.i:-1;
   el('audit').innerHTML=auditLog.map((e,i)=>'<div class="ar '+e.cls+(broken>=0&&i>=broken?' broken':'')+(verified&&broken<0?' okrow':'')+(i===target?' tampered':'')+'">'
-    +'<span class="h">'+e.hash+'</span><span class="n">'+String(e.seq).padStart(3,'0')+'</span>'
+    +'<span class="h" title="SHA-256 '+e.hash+'">'+e.hash.slice(0,8)+'</span><span class="n">'+String(e.seq).padStart(3,'0')+'</span>'
     +'<span class="m" title="'+e.msg.replace(/"/g,'&quot;').replace(/<[^>]+>/g,'')+'"><span class="a">'+e.actor+'</span> <span class="x">'+e.msg+'</span></span></div>').join('');
   const v=el('verdict');
   if(tamper&&!verified){v.className='verdict show badv';v.innerHTML='Entry <b>#'+(tamper.i+1)+'</b> was quietly edited: &ldquo;'+tamper.from+'&rdquo; now reads &ldquo;'+tamper.to+'&rdquo;. Nothing else changed. Press <b>Verify</b> to see whether the chain notices.';}

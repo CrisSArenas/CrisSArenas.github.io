@@ -1,0 +1,22 @@
+{
+  "limits": [
+    "The joint is a design made for this site. Its layout is the usual one for robot joints, but the sizes, the motor limit of 0.5 newton meters and the loss of a fifth in the gear are chosen for the lesson.",
+    "The load is a point at 0.7 meters. The weight of the arm itself, heat and bending are left out.",
+    "The bending of the thin cup is drawn larger than it is, so that it can be seen. The lever is drawn shorter than 0.7 meters."
+  ],
+  "claims": [
+    { "id": "layout", "kind": "illustrative", "steps": [0, 1, 2, 3, 4], "text": "The parts, their order and the cutaway show the usual build of a joint module.", "basis": "Motor, gear, bearing, brake and angle sensor sit on one axis. The proportions are drawn for clarity." },
+    { "id": "need", "kind": "simulated", "steps": [0, 1], "when": "preset", "variant": "on", "text": "With 2 kilograms at 0.7 meters the arm needs 13.7 newton meters and the motor 0.34, at 750 turns a minute.", "basis": "2 × 9.81 × 0.7 = 13.7. Divided by 50 and by 0.8 it is 0.34.", "checks": [{ "field": "armNm", "eq": 13.7 }, { "field": "motorNm", "eq": 0.34 }, { "field": "motorRpm", "eq": 750 }] },
+    { "id": "teeth", "kind": "derived", "steps": [0, 2, 4], "when": "always", "text": "A cup with 100 teeth in a ring with 102 falls back by two teeth in each turn of the oval, so 50 turns of the motor turn the arm once, the other way.", "basis": "102 − 100 = 2 teeth for each turn. 100 / 2 = 50 turns.", "checks": [{ "field": "ratio", "eq": 50 }] },
+    { "id": "brake", "kind": "derived", "steps": [3], "when": "preset", "variant": "off", "text": "Before the gear the load is fifty times smaller, so a small brake holds the arm without power.", "basis": "13.7 newton meters divided by 50 is 0.27. The brake of the lesson holds 0.6.", "checks": [{ "field": "held", "eq": true }, { "field": "brakeNm", "eq": 0.27 }, { "field": "power", "eq": false }] },
+    { "id": "most", "kind": "simulated", "steps": [4], "when": "success", "text": "The heaviest load is 2.9 kilograms. With 3.0 the motor would need more than its limit of 0.5 newton meters, because a fifth is lost in the gear.", "basis": "0.5 × 50 × 0.8 = 20 newton meters. 20 / (9.81 × 0.7) = 2.91 kilograms.", "checks": [{ "field": "lifts", "eq": true }, { "field": "loadKg", "eq": 2.9 }] }
+  ],
+  "cases": [
+    { "id": "two-kilograms", "claim": "need", "step": 0, "variant": "on", "params": { "loadKg": 2, "motorRpm": 750 }, "basis": "2 × 9.81 × 0.7 = 13.734 and 13.734 / 40 = 0.343.", "checks": [{ "field": "armNm", "eq": 13.7 }, { "field": "motorNm", "eq": 0.34 }] },
+    { "id": "one-kilogram", "claim": "teeth", "step": 2, "variant": "on", "params": { "loadKg": 1, "motorRpm": 1500 }, "basis": "1500 turns a minute / 50 = 30 turns a minute = 180 degrees a second.", "checks": [{ "field": "ratio", "eq": 50 }, { "field": "armDegPerSec", "eq": 180 }] },
+    { "id": "no-power", "claim": "brake", "step": 3, "variant": "off", "params": { "loadKg": 4 }, "basis": "4 × 9.81 × 0.7 / 50 = 0.55, below 0.6.", "checks": [{ "field": "held", "eq": true }, { "field": "power", "eq": false }, { "field": "brakeNm", "eq": 0.55 }] },
+    { "id": "limit", "claim": "most", "step": 4, "variant": "on", "params": { "loadKg": 2.9 }, "accepted": true, "basis": "2.9 × 6.867 / 40 = 0.498, below 0.5.", "checks": [{ "field": "motorNm", "eq": 0.5 }, { "field": "lifts", "eq": true }] },
+    { "id": "too-heavy", "claim": "most", "step": 4, "variant": "on", "params": { "loadKg": 3 }, "accepted": false, "basis": "3 × 6.867 / 40 = 0.515, above 0.5.", "checks": [{ "field": "lifts", "eq": false }] },
+    { "id": "too-light", "claim": "most", "step": 4, "variant": "on", "params": { "loadKg": 2.8 }, "accepted": false, "basis": "It lifts 2.8 kilograms, but that is not the most it can lift.", "checks": [{ "field": "lifts", "eq": true }] }
+  ]
+}

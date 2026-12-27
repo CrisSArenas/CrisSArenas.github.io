@@ -33,7 +33,7 @@ export const ASSET_CLASSES = ['Public equities', 'Fixed income', 'Hedge funds', 
 export const AI_LAYERS = [
   {
     id: 'orch', n: '01', title: 'Orchestrator and narrow workers',
-    plain: 'One agent plans the task and hands each part to a worker with a single job, such as reading documents, analysing them or checking the result, the way an investment team splits its work.',
+    plain: 'One agent plans the task and hands each part to a worker with a single job, such as reading documents, analyzing them or checking the result, the way an investment team splits its work.',
     tech: ['Orchestrator-worker design with typed tool contracts and step budgets.', 'Fixed workflows where the path is known; planning only where the task varies.', 'Every step is recorded, so a run can be replayed and inspected.'],
     see: 'ai-engineering-lab'
   },
@@ -60,7 +60,7 @@ export const AI_LAYERS = [
 /* The hero's agent illustration: a scripted run of the pattern (no model is called). */
 export type AgentNode = 'task' | 'orch' | 'reader' | 'analyst' | 'verifier' | 'gate' | 'act';
 export interface AgentStep { node: AgentNode; from?: AgentNode; status: 'run' | 'ok' | 'reject' | 'wait'; text: string }
-export const AGENT_TASK = 'Summarise private credit exposure for the committee note';
+export const AGENT_TASK = 'Summarize private credit exposure for the committee note';
 export const AGENT_STEPS: AgentStep[] = [
   { node: 'orch', from: 'task', status: 'ok', text: 'Plans the task and splits it into reading, analysis and a check.' },
   { node: 'reader', from: 'orch', status: 'ok', text: 'Retrieves four passages from sources it is permitted to read.' },

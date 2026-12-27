@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence, useReducedMotion, type Variants } from 'motion/react';
 
 /* Reveal: fades and lifts content into place once as it scrolls into view. */
@@ -54,7 +54,7 @@ export function Tag({ children, tone = 'default' }: { children: ReactNode; tone?
 
 /* What kind of thing this is, so real implementations, simulations and write-ups are never confused. */
 export function KindBadge({ kind }: { kind: string }) {
-  const tone = kind === 'Working application' ? 'bg-teal' : kind === 'Simulation' ? 'bg-sand' : kind === 'Research' || kind === 'Published paper' ? 'bg-ink' : 'bg-graphite-2';
+  const tone = kind === 'Working application' ? 'bg-teal' : kind === 'Simulation' ? 'bg-sand' : kind === 'Independent project' ? 'bg-sand' : kind === 'Research' || kind === 'Published paper' || kind === 'Working paper' ? 'bg-ink' : 'bg-graphite-2';
   return <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[.12em] text-faint"><span className={`size-1.5 rounded-full ${tone}`} />{kind}</span>;
 }
 
@@ -93,9 +93,14 @@ export function Disclosure({ title, children, defaultOpen = false, hint }: { tit
 
 /* Tabs with an animated indicator. */
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: { id: T; label: ReactNode }[]; value: T; onChange: (v: T) => void; label: string }) {
-  const lid = useId();
+  const lid = useId(), bar = useRef<HTMLDivElement>(null);
+  /* on a narrow screen the bar scrolls sideways; keep the chosen tab in view without moving the page */
+  useEffect(() => {
+    const b = bar.current, t = b?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (b && t && b.scrollWidth > b.clientWidth) b.scrollTo({ left: t.offsetLeft - (b.clientWidth - t.offsetWidth) / 2, behavior: 'instant' });
+  }, [value]);
   return (
-    <div role="tablist" aria-label={label} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-panel p-1 ring-1 ring-line [scrollbar-width:none]">
+    <div ref={bar} role="tablist" aria-label={label} className="relative inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-panel p-1 ring-1 ring-line [scrollbar-width:none]">
       {tabs.map(t => (
         <button key={t.id} role="tab" type="button" aria-selected={value === t.id} onClick={() => onChange(t.id)}
           className={`relative shrink-0 rounded-full px-4 py-2 text-[13.5px] transition-colors ${value === t.id ? 'text-ink' : 'text-muted hover:text-ink'}`}>

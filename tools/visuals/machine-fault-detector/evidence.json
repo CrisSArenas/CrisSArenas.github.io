@@ -1,0 +1,22 @@
+{
+  "limits": [
+    "Balls in a real bearing slip a little, so a real rhythm is off by about one percent. The detector on the project page is tested with that slip. This lesson leaves it out.",
+    "The damage is drawn much larger than damage that a sensor can already find, and the vibration is drawn schematically.",
+    "The motion is shown in slow motion. The rhythm in the numbers is the real one."
+  ],
+  "claims": [
+    { "id": "drawing", "kind": "illustrative", "steps": [0, 1, 2, 3, 4], "text": "A motor with an opened front bearing, a sensor on its housing, and a small damaged spot.", "basis": "Drawn for this site. The proportions of the bearing are the ones used in the calculation." },
+    { "id": "cage", "kind": "derived", "steps": [0, 1, 2, 3], "when": "always", "text": "The eight balls travel around with 0.38 of a turn for each turn of the shaft.", "basis": "A ball moves at the mean speed of the two surfaces it touches: (1 − 0.2375) / 2 = 0.38.", "checks": [{ "field": "cage", "eq": 0.38 }] },
+    { "id": "outer", "kind": "derived", "steps": [0, 2], "when": "preset", "variant": "outer", "text": "3.05 balls pass a spot on the outer ring in every turn of the shaft.", "basis": "8 × (1 − 0.2375) / 2 = 3.05.", "checks": [{ "field": "perTurn", "eq": 3.05 }] },
+    { "id": "inner", "kind": "derived", "steps": [3], "when": "preset", "variant": "inner", "text": "4.95 balls pass a spot on the inner ring in every turn, because that ring overtakes the balls. The knocks grow and fade as the spot moves through the loaded side.", "basis": "8 × (1 + 0.2375) / 2 = 4.95. The weight of the shaft presses on the lower balls.", "checks": [{ "field": "perTurn", "eq": 4.95 }] },
+    { "id": "name", "kind": "derived", "steps": [4], "when": "success", "text": "99 knocks a second at 20 turns a second are 4.95 knocks for each turn. Only the inner ring has that rhythm.", "basis": "99 / 20 = 4.95. The outer ring would give 3.05 × 20 = 61.", "checks": [{ "field": "perSecond", "eq": 99 }, { "field": "speed", "eq": 20 }] }
+  ],
+  "cases": [
+    { "id": "one-turn", "claim": "cage", "step": 1, "variant": "healthy", "params": {}, "basis": "0.7625 / 2 = 0.38.", "checks": [{ "field": "cage", "eq": 0.38 }, { "field": "perTurn", "eq": 0 }] },
+    { "id": "outer-ring", "claim": "outer", "step": 2, "variant": "outer", "params": { "speed": 40 }, "basis": "8 × 0.38125 = 3.05, and 3.05 × 40 = 122.", "checks": [{ "field": "perTurn", "eq": 3.05 }, { "field": "perSecond", "eq": 122 }] },
+    { "id": "inner-ring", "claim": "inner", "step": 3, "variant": "inner", "params": { "speed": 40 }, "basis": "8 × 0.61875 = 4.95, and 4.95 × 40 = 198.", "checks": [{ "field": "perTurn", "eq": 4.95 }, { "field": "perSecond", "eq": 198 }] },
+    { "id": "right-part", "claim": "name", "step": 4, "variant": "inner", "params": { "speed": 20 }, "accepted": true, "basis": "4.95 × 20 = 99.", "checks": [{ "field": "perSecond", "eq": 99 }] },
+    { "id": "wrong-part", "claim": "name", "step": 4, "variant": "outer", "params": { "speed": 20 }, "accepted": false, "basis": "3.05 × 20 = 61, not 99.", "checks": [{ "field": "perSecond", "eq": 61 }] },
+    { "id": "wrong-speed", "claim": "name", "step": 4, "variant": "outer", "params": { "speed": 32 }, "accepted": false, "basis": "3.05 × 32 = 98, close to 99, but at another speed.", "checks": [{ "field": "perSecond", "eq": 98 }] }
+  ]
+}

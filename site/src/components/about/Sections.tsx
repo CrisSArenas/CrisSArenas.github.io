@@ -167,9 +167,9 @@ export function Experience() {
 /* ---------- Next: where to go from here ---------- */
 const NEXT = [
   { href: '/work/', label: 'Work', text: 'Working applications with a case study for each.' },
-  { href: '/ai/', label: 'AI Engineering', text: 'Agentic AI systems: applications, how they are built and a deep dive.' },
-  { href: '/research/', label: 'Research', text: 'The published paper, investment memos and practitioner notes.' },
-  { href: '/lab/', label: 'Lab', text: 'Robotics, embedded and edge ML simulators, with technical write-ups.' },
+  { href: '/ai/', label: 'AI Engineering', text: 'Secure agentic AI systems, with a live agent you can attack.' },
+  { href: '/research/', label: 'Research', text: 'Papers, investment memos and practitioner notes.' },
+  { href: '/lab/', label: 'Robotics & Edge AI', text: 'Independent projects in embedded systems, robotics and edge AI, with a robotic arm you can command.' },
   { href: '/contact/', label: 'Contact', text: 'Email or LinkedIn.' }
 ];
 

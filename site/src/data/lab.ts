@@ -1,11 +1,5 @@
-/* Content for the Engineering Lab page. Project facts come from projects.ts (PROJECTS, LAB); the reference
+/* Content for the AI Engineering and Robotics & Edge AI pages. Project facts come from projects.ts (PROJECTS, LAB); the reference
    architecture follows /ai-systems.html, section 01. */
-
-export const LAB_GROUPS: { id: string; blurb: string }[] = [
-  { id: 'Autonomous systems', blurb: 'Planning, localization and mapping for mobile robots, as browser simulators and a ROS 2 build write-up.' },
-  { id: 'Embedded computing', blurb: 'Real-time scheduling, memory-mapped peripherals and closed-loop control on microcontrollers.' },
-  { id: 'Edge ML', blurb: 'Fitting neural networks into the flash and SRAM of a microcontroller, and what quantization costs.' }
-];
 
 export interface ArchPart { id: string; label: string; sub?: string; does: string; guards: string; seen?: { text: string; href: string } }
 export interface ArchLayer { id: string; label: string; parts: ArchPart[] }

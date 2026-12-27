@@ -4,10 +4,11 @@
 //   node tools/previews-lab.mjs [baseUrl]     (default http://127.0.0.1:5203)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const base = (process.argv[2] || 'http://127.0.0.1:5203').replace(/\/$/, '');
 const { lab } = JSON.parse(fs.readFileSync(root + 'site/src/data/projects.json', 'utf8'));
 const OUT_W = 720, OUT_H = 450, QUALITY = 0.72;

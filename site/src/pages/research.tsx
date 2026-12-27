@@ -7,28 +7,43 @@ import { SharpeChart } from '@/components/research/SharpeChart';
 import { HowItWorks } from '@/components/research/HowItWorks';
 import { Methods } from '@/components/research/Methods';
 import { Library } from '@/components/research/Library';
+import { PaperCards } from '@/components/research/PaperCards';
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-line" aria-labelledby="paper-title">
-      <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_30%_20%,black,transparent_70%)]" aria-hidden="true" />
-      <motion.div variants={staggerParent} initial="hidden" animate="show" className="wrap relative grid gap-12 pb-20 pt-32 sm:pt-40 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-16 lg:pb-28">
+    <section className="relative overflow-hidden pb-20 sm:pb-28" aria-labelledby="research-title">
+      <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_30%_10%,black,transparent_60%)]" aria-hidden="true" />
+      <div className="wrap relative pt-32 sm:pt-40">
+        <motion.div variants={staggerParent} initial="hidden" animate="show" className="mb-14">
+          <motion.h1 variants={staggerItem} id="research-title" className="display text-[clamp(2.4rem,6vw,4.8rem)] text-ink">Research</motion.h1>
+          <motion.p variants={staggerItem} className="lede mt-6 max-w-2xl">Papers on making decisions under uncertainty, in portfolios and in robots, together with the memos and notes written from the applications on this site. What did not work is reported next to what did.</motion.p>
+        </motion.div>
+        <h2 className="sr-only">Papers</h2>
+        <PaperCards detailHref="#regime-aware" />
+      </div>
+    </section>
+  );
+}
+
+function PublishedPaper() {
+  return (
+    <section id="regime-aware" className="relative overflow-hidden border-y border-line bg-tint" aria-labelledby="paper-title">
+      <motion.div variants={staggerParent} initial="hidden" whileInView="show" viewport={{ once: true, margin: '0px 0px -10% 0px' }} className="wrap relative grid gap-12 py-20 sm:py-28 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-16">
         <div>
           <motion.div variants={staggerItem} className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span className="eyebrow">Research</span>
             <KindBadge kind="Published paper" />
             <span className="font-mono text-[11px] uppercase tracking-[.12em] text-faint">SSRN · 2026</span>
           </motion.div>
-          <motion.h1 variants={staggerItem} id="paper-title" className="display mt-6 max-w-[24ch] text-[clamp(1.9rem,3.7vw,3.1rem)] text-ink">{PAPER.title}</motion.h1>
-          <motion.p variants={staggerItem} className="mt-5 text-[14px] text-faint">Cristian Miguel Sanchez Arenas · Independent researcher · 26 pages</motion.p>
+          <motion.h2 variants={staggerItem} id="paper-title" className="display mt-6 max-w-[24ch] text-[clamp(1.9rem,3.7vw,3.1rem)] text-ink">{PAPER.title}</motion.h2>
+          <motion.p variants={staggerItem} className="mt-5 text-[14px] text-faint">Cristian Miguel Sanchez Arenas · Independent researcher</motion.p>
 
           <motion.div variants={staggerItem} className="mt-10 grid gap-8 sm:grid-cols-2">
             <div>
-              <h2 className="font-mono text-[11px] uppercase tracking-[.14em] text-faint">The question</h2>
+              <h3 className="text-[15px] font-semibold text-ink">The question</h3>
               <p className="mt-3 text-[16px] leading-relaxed text-ink">Can one model learn to recognize market regimes and build the portfolio at the same time, and does that beat the usual two steps of labelling the regime first and optimizing for it second?</p>
             </div>
             <div>
-              <h2 className="font-mono text-[11px] uppercase tracking-[.14em] text-faint">What it found</h2>
+              <h3 className="text-[15px] font-semibold text-ink">What it found</h3>
               <p className="mt-3 text-[16px] leading-relaxed text-muted">On simulated markets that switch between regimes, the neural models generally beat the traditional allocation rules, mostly by taking less risk. A plain LSTM did as well as the paper’s own transformer, and the differences between the neural models are not statistically significant.</p>
             </div>
           </motion.div>
@@ -67,6 +82,7 @@ function Page() {
   return (
     <>
       <Hero />
+      <PublishedPaper />
 
       <section className="wrap py-24 sm:py-32" aria-labelledby="results">
         <SectionHead id="results" eyebrow="Results" title="Better than the baselines, no clear winner among the neural models"

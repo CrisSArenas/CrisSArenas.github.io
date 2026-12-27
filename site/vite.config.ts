@@ -3,8 +3,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
 const GEN = ['work', 'ai', 'research', 'lab', 'about', 'contact'];
 
@@ -15,7 +16,7 @@ function entries(): Record<string, string> {
     for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, d.name);
       if (d.isDirectory()) walk(p);
-      else if (d.name === 'index.html') out[path.relative(here, p).replace(/\/index\.html$/, '')] = p;
+      else if (d.name === 'index.html') out[path.relative(here, p).split(path.sep).join('/').replace(/\/index\.html$/, '')] = p;
     }
   };
   for (const g of GEN) if (fs.existsSync(path.join(here, g))) walk(path.join(here, g));

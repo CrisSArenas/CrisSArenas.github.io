@@ -4,6 +4,7 @@ global.window = undefined;
 const PM = require('../assets/js/pm-math.js');
 require('../assets/js/ai-lab.js');
 globalThis.PM = PM;
+require('../assets/js/pm-family.js');
 const T = require('../assets/js/pm-tests.js');
 const r = T.run(process.argv[2]);
 let group = '';

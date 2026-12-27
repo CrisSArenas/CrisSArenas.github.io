@@ -8,13 +8,12 @@ type AreaF = 'all' | AreaId;
 type TypeF = 'all' | DocType;
 const AREA_ORDER: AreaId[] = (['portfolio', 'quant', 'private', 'ai'] as AreaId[]).filter(a => LIBRARY.some(d => d.area === a));
 
-function Chip({ on, onClick, children, count }: { on: boolean; onClick: () => void; children: ReactNode; count: number }) {
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick}
       className={`relative inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-[13.5px] transition-colors ${on ? 'text-ink' : 'text-muted hover:text-ink'}`}>
       {on && <motion.span layoutId="lib-chip" className="absolute inset-0 rounded-full bg-card ring-1 ring-line-strong" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
       <span className="relative">{children}</span>
-      <span className="num relative font-mono text-[11px] text-faint">{count}</span>
     </button>
   );
 }
@@ -54,17 +53,17 @@ export function Library() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <LayoutGroup id="lib-area">
           <div role="group" aria-label="Filter by area" className="flex flex-wrap gap-1 rounded-[22px] bg-panel p-1 ring-1 ring-line">
-            <Chip on={area === 'all'} onClick={() => setArea('all')} count={LIBRARY.filter(d => match(d, 'all', type)).length}>All areas</Chip>
+            <Chip on={area === 'all'} onClick={() => setArea('all')}>All areas</Chip>
             {AREA_ORDER.map(a => (
-              <Chip key={a} on={area === a} onClick={() => setArea(a)} count={LIBRARY.filter(d => match(d, a, type)).length}>{AREAS[a].label.replace(' and alternatives', '')}</Chip>
+              <Chip key={a} on={area === a} onClick={() => setArea(a)}>{AREAS[a].label.replace(' and alternatives', '')}</Chip>
             ))}
           </div>
         </LayoutGroup>
         <LayoutGroup id="lib-type">
           <div role="group" aria-label="Filter by type" className="flex flex-wrap gap-1 self-start rounded-[22px] bg-panel p-1 ring-1 ring-line">
-            <Chip on={type === 'all'} onClick={() => setType('all')} count={LIBRARY.filter(d => match(d, area, 'all')).length}>All</Chip>
-            <Chip on={type === 'Investment memo'} onClick={() => setType('Investment memo')} count={LIBRARY.filter(d => match(d, area, 'Investment memo')).length}>Memos</Chip>
-            <Chip on={type === 'Practitioner note'} onClick={() => setType('Practitioner note')} count={LIBRARY.filter(d => match(d, area, 'Practitioner note')).length}>Notes</Chip>
+            <Chip on={type === 'all'} onClick={() => setType('all')}>All</Chip>
+            <Chip on={type === 'Investment memo'} onClick={() => setType('Investment memo')}>Memos</Chip>
+            <Chip on={type === 'Practitioner note'} onClick={() => setType('Practitioner note')}>Notes</Chip>
           </div>
         </LayoutGroup>
       </div>

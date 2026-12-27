@@ -631,5 +631,37 @@
     ok(PM.quantile(a, 0.025) < PM.sys.perf(r).sharpe && PM.quantile(a, 0.975) > PM.sys.perf(r).sharpe, 'interval covers the estimate');
   });
 
+  T.add('Audit log', 'SHA-256 matches the published test vectors', function () {
+    ok(PM.sha256('') === 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'empty string');
+    ok(PM.sha256('abc') === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', 'abc');
+    ok(PM.sha256('abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq') === '248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1', 'two blocks');
+  });
+  T.add('Audit log', 'Any change, removal or reordering breaks the chain at the right entry', function () {
+    function log() { var a = []; ['loaded', 'flagged', 'approved', 'released'].forEach(function (x, i) { PM.chain.append(a, i === 2 ? 'reviewer' : 'system', x, { n: i }); }); return a; }
+    ok(PM.chain.verify([]) === -1 && PM.chain.verify(log()) === -1, 'intact');
+    var a = log(); a[2].action = 'rejected'; ok(PM.chain.verify(a) === 2, 'edited action');
+    a = log(); a[1].detail = { n: 9 }; ok(PM.chain.verify(a) === 1, 'edited detail');
+    a = log(); a.splice(1, 1); ok(PM.chain.verify(a) === 1, 'removed entry');
+    a = log(); a[1].action = 'nothing'; a[1].hash = PM.chain.hash(a[1].prev, a[1]); ok(PM.chain.verify(a) === 2, 'rehashed entry breaks the next link');
+  });
+
+  if (PM.family) {
+    T.add('Family Office Portfolio', 'Private funds projected from zero match the Takahashi and Alexander model', function () {
+      var f = PM.taFund({ commit: 100, rc: 0.3, ip: 6, life: 12, growth: 0.12, bow: 2.5 }), g = PM.family.project({ unfunded: 100, nav: 0, age: 0 }, 12, { rc: 0.3, ip: 6, life: 12, growth: 0.12, bow: 2.5 });
+      for (var y = 1; y <= 12; y++) { near(g.calls[y - 1], f.calls[y], 1e-9); near(g.dists[y - 1], f.dists[y], 1e-9); near(g.nav[y - 1], f.nav[y], 1e-9); }
+    });
+    T.add('Family Office Portfolio', 'Without risk, wealth grows exactly by return, spending and inflation', function () {
+      var s = PM.family.simulate({ wealth: 100, spend: 3, years: 5, inflation: 0.02, after: 0.05, vol: 0, paths: 20, seed: 1 }), w = 100; for (var i = 0; i < 5; i++) w = (w - 3) * 1.05 / 1.02;
+      near(s.mid[5], w, 1e-9); near(s.lo[5], w, 1e-9); ok(s.keeps === (w >= 100 ? 1 : 0), 'chance is all or nothing');
+    });
+    T.add('Family Office Portfolio', 'More spending never raises the chance to keep the value', function () {
+      var last = 2; [4, 10, 16, 24, 40].forEach(function (x) { var k = PM.family.simulate({ wealth: 600, spend: x, years: 20, inflation: 0.025, after: 0.055, vol: 0.1, paths: 500, seed: 7 }).keeps; ok(k <= last, 'at ' + x); last = k; });
+    });
+    T.add('Family Office Portfolio', 'A copy of the benchmark has no excess return and a beta of one', function () {
+      var z = PM.normalGen(PM.mulberry32(3)), m = []; for (var i = 0; i < 60; i++) m.push(0.005 + 0.04 * z());
+      var s = PM.family.manager(m, m, m); near(s.excess, 0, 1e-12); near(s.beta, 1, 1e-12);
+    });
+  }
+
   if (typeof module !== 'undefined' && module.exports) module.exports = T;
 })(typeof window !== 'undefined' ? window : globalThis);

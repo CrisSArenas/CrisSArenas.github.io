@@ -2369,4 +2369,62 @@
     }
     return out;
   };
+
+  /* ------------------------------------------------------------------
+     SHA-256 (FIPS 180-4) and the hash chain behind every audit log.
+     Each entry's hash covers its content and the hash before it, so
+     changing any past entry breaks the chain from that point on.
+     ------------------------------------------------------------------ */
+  var SHA_K = [], SHA_H = [];
+  (function () {
+    function frac(x) { return ((x - Math.floor(x)) * 4294967296) | 0; }
+    for (var n = 2; SHA_K.length < 64; n++) {
+      for (var d = 2, prime = true; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+      if (!prime) continue;
+      if (SHA_H.length < 8) SHA_H.push(frac(Math.sqrt(n)));
+      SHA_K.push(frac(Math.cbrt(n)));
+    }
+  })();
+  PM.sha256 = function (text) {
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    var str = unescape(encodeURIComponent(String(text))), len = str.length, blocks = ((len + 8) >> 6) + 1, m = [], h = SHA_H.slice(), w = [], i, j;
+    for (i = 0; i < blocks * 16; i++) m[i] = 0;
+    for (i = 0; i < len; i++) m[i >> 2] |= str.charCodeAt(i) << (24 - (i % 4) * 8);
+    m[len >> 2] |= 0x80 << (24 - (len % 4) * 8);
+    m[blocks * 16 - 2] = Math.floor(len / 536870912); m[blocks * 16 - 1] = len << 3;
+    for (i = 0; i < m.length; i += 16) {
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], q = h[7];
+      for (j = 0; j < 64; j++) {
+        if (j < 16) w[j] = m[i + j];
+        else {
+          var x = w[j - 15], y = w[j - 2];
+          w[j] = (w[j - 16] + (rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3)) + w[j - 7] + (rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10))) | 0;
+        }
+        var t1 = (q + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + SHA_K[j] + w[j]) | 0;
+        var t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        q = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h = [h[0] + a, h[1] + b, h[2] + c, h[3] + d, h[4] + e, h[5] + f, h[6] + g, h[7] + q].map(function (v) { return v | 0; });
+    }
+    return h.map(function (v) { return ('0000000' + (v >>> 0).toString(16)).slice(-8); }).join('');
+  };
+  PM.chain = {
+    GENESIS: new Array(65).join('0'),
+    hash: function (prev, e) { return PM.sha256(prev + '|' + e.seq + '|' + e.actor + '|' + e.action + '|' + JSON.stringify(e.detail)); },
+    append: function (entries, actor, action, detail) {
+      var prev = entries.length ? entries[entries.length - 1].hash : PM.chain.GENESIS;
+      var e = { seq: entries.length + 1, actor: actor, action: action, detail: detail || '', prev: prev };
+      e.hash = PM.chain.hash(prev, e); entries.push(e); return e;
+    },
+    /* index of the first entry that does not check out, or -1 */
+    verify: function (entries) {
+      var prev = PM.chain.GENESIS;
+      for (var i = 0; i < entries.length; i++) {
+        var e = entries[i];
+        if (e.seq !== i + 1 || e.prev !== prev || e.hash !== PM.chain.hash(prev, e)) return i;
+        prev = e.hash;
+      }
+      return -1;
+    }
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { mount } from '@/lib/mount';
 import { Reveal, Tabs, Arrow, SectionHead } from '@/components/ui';
-import { AREAS, PROJECTS, LAB, type AreaId } from '@/data/projects';
+import { AREAS, PROJECTS, type AreaId } from '@/data/projects';
 import { ProjectCard } from '@/components/work/ProjectCard';
+import { PortfolioSection } from '@/components/home/PortfolioSection';
+import '@/components/home/home.css';
 import '@/components/work/work.css';
 
 const ease = [.25, 1, .5, 1] as const;
@@ -18,26 +20,15 @@ function readFilter(): Filter {
 }
 
 function Hero() {
-  const memos = PROJECTS.filter(p => p.memo).length, notes = PROJECTS.filter(p => p.note).length;
-  const facts: [string, string][] = [[String(PROJECTS.length), 'working applications'], [String(AREA_IDS.length), 'areas of practice'], [String(memos), 'investment memos'], [String(notes), 'practitioner notes']];
   return (
     <section className="relative overflow-hidden" aria-labelledby="work-h">
       <div className="grid-bg case-hero-grid pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
       <div className="wrap pt-32 md:pt-44">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+        <div>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, ease }}>
-            <div className="eyebrow mb-6">Work</div>
-            <h1 id="work-h" className="display max-w-[15ch] text-[clamp(2.4rem,5.6vw,4.4rem)] text-ink">Working applications, each with a case study</h1>
-            <p className="lede mt-7 max-w-2xl">Each application runs in the browser on synthetic data, with its methods, assumptions and checks open to inspection. The case studies explain what each one does, why it matters and what it shows at its base case.</p>
+            <h1 id="work-h" className="display text-[clamp(2.4rem,6vw,4.8rem)] text-ink">AI applied to investing</h1>
+            <p className="lede mt-7 max-w-2xl">Working applications for due diligence, private markets, portfolio construction, risk and systematic research. Each one runs in your browser on synthetic data. Its case study covers the problem, the architecture, the security, the methods and the limits.</p>
           </motion.div>
-          <motion.dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, delay: .12, ease }}>
-            {facts.map(([v, l]) => (
-              <div key={l} className="bg-card px-5 py-5">
-                <dt className="sr-only">{l}</dt>
-                <dd className="m-0"><span className="num block text-[2rem] font-semibold leading-none tracking-tight text-ink">{v}</span><span className="mt-2 block text-[13px] text-muted">{l}</span></dd>
-              </div>
-            ))}
-          </motion.dl>
         </div>
       </div>
     </section>
@@ -56,8 +47,8 @@ function Grid() {
     } catch { /* history unavailable */ }
   }, [filter]);
   const list = useMemo(() => (filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.area === filter)), [filter]);
-  const tabs = [{ id: 'all' as Filter, label: <>All <span className="num ml-1 text-faint">{PROJECTS.length}</span></> },
-    ...AREA_IDS.map(a => ({ id: a as Filter, label: <>{AREAS[a].label} <span className="num ml-1 text-faint">{PROJECTS.filter(p => p.area === a).length}</span></> }))];
+  const tabs = [{ id: 'all' as Filter, label: 'All' },
+    ...AREA_IDS.map(a => ({ id: a as Filter, label: AREAS[a].label }))];
 
   return (
     <section className="wrap pt-20 md:pt-28" aria-labelledby="apps-h">
@@ -68,11 +59,11 @@ function Grid() {
       <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-baseline md:justify-between md:gap-8">
         <AnimatePresence mode="wait" initial={false}>
           <motion.p key={filter} className="m-0 max-w-2xl text-[14.5px] leading-relaxed text-muted" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .25 }} aria-live="polite">
-            {filter === 'all' ? `All ${PROJECTS.length} applications, across ${AREA_IDS.length} areas.` : AREAS[filter].blurb}
+            {filter === 'all' ? 'Choose an area to narrow the list.' : AREAS[filter].blurb}
           </motion.p>
         </AnimatePresence>
         <a href="/lab/" className="group inline-flex shrink-0 items-center gap-2 text-[13.5px] text-muted no-underline transition-colors hover:text-ink">
-          Robotics and embedded systems are in the Lab <Arrow />
+          Independent projects in robotics and edge AI <Arrow />
         </a>
       </div>
       <LayoutGroup>
@@ -118,21 +109,21 @@ function Writing() {
   );
   return (
     <section className="wrap pt-28 md:pt-36" aria-labelledby="writing-h">
-      <SectionHead id="writing-h" eyebrow="Memos and notes" title="Written from the applications"
+      <SectionHead id="writing-h" title="Written from the applications"
         intro="Each investment memo makes a recommendation on a fictional portfolio or fund using its application's base case. Each practitioner note takes one question and shows how to test it in the application." />
       <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-        <List title="Investment memos" eyebrow={`${memos.length} memos`} items={memos} />
-        <List title="Practitioner notes" eyebrow={`${notes.length} notes`} items={notes} />
+        <List title="Investment memos" eyebrow="Recommendations" items={memos} />
+        <List title="Practitioner notes" eyebrow="Methods" items={notes} />
       </div>
       <Reveal className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-panel px-6 py-5">
-        <p className="m-0 text-[14.5px] text-muted">The Engineering Lab holds {LAB.length} robotics, embedded and edge ML projects, as simulators and technical write-ups.</p>
-        <a href="/lab/" className="group inline-flex items-center gap-2 text-[14px] font-medium text-teal no-underline">Go to the Lab <Arrow /></a>
+        <p className="m-0 text-[14.5px] text-muted">Embedded systems, robotics and edge AI are a passion that I pursue through independent projects.</p>
+        <a href="/lab/" className="group inline-flex items-center gap-2 text-[14px] font-medium text-teal no-underline">See those projects <Arrow /></a>
       </Reveal>
     </section>
   );
 }
 
 function Page() {
-  return (<><Hero /><Grid /><Writing /></>);
+  return (<><Hero /><Grid /><div className="pt-10"><PortfolioSection /></div><Writing /></>);
 }
 mount(<Page />);

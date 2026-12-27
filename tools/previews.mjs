@@ -13,7 +13,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
 const port = Number(args.find(a => /^\d+$/.test(a)) || 5202);
 const onlyArg = args.indexOf('--only');
@@ -49,6 +49,7 @@ for (const p of projects) {
     const webp = path.join(outDir, `${p.slug}-${theme}.webp`);
     execFileSync('python3', ['-c', `
 import sys
+import { fileURLToPath } from 'node:url';
 from PIL import Image
 im = Image.open(sys.argv[1]).convert('RGB')
 w = int(sys.argv[3]); h = round(im.height * w / im.width)

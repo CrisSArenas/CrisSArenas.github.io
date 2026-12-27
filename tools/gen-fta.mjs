@@ -3,9 +3,10 @@
 // and four ILPA-style quarterly reports, with three planted breaks). The hand-set labels are written separately.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const PM = require('../assets/js/pm-math.js');
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const D = s => new Date(s + 'T00:00:00Z');
 const deals = [
   ['2019-12-15', 90, '2023-09-30', 171], ['2020-03-20', 85, '2024-06-30', 140], ['2020-08-10', 110, '2025-03-31', 165], ['2020-12-05', 75, null, 98],

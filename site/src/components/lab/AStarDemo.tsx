@@ -210,7 +210,8 @@ export function AStarDemo() {
   useEffect(() => {
     const el = wrapRef.current;
     if (!el || !grid || autoRan.current) return;
-    const io = new IntersectionObserver(([e]) => {
+    const io = new IntersectionObserver(es => {
+      const e = es.at(-1)!;
       if (e.isIntersecting && !autoRan.current) { autoRan.current = true; run(true); io.disconnect(); }
     }, { threshold: .4 });
     io.observe(el);

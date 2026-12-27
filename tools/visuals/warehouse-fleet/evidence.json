@@ -1,0 +1,24 @@
+{
+  "limits": [
+    "Two robots at a constant speed of one meter a second. The planner on the project page handles up to 51 robots, and counts acceleration, braking and turning.",
+    "It also uses waiting, detours and a different order. This lesson shows waiting only.",
+    "One second is drawn as 0.75 meters of height."
+  ],
+  "claims": [
+    { "id": "drawing", "kind": "illustrative", "steps": [0, 1, 2, 3, 4], "text": "A floor of one-meter squares with two robots that cross in the middle. Height is time: a block above a square is a booking.", "basis": "Drawn for this site, with the robots of the fleet on the project page." },
+    { "id": "crash", "kind": "derived", "steps": [0], "when": "preset", "text": "Without a wait they touch after 2.1 seconds.", "basis": "Both start 3 meters before the middle at 1 meter a second, and each robot reaches 0.47 meters from its center: 3 − 0.94 = 2.06.", "checks": [{ "field": "touchAt", "eq": 2.1 }, { "field": "touches", "eq": true }] },
+    { "id": "booked", "kind": "derived", "steps": [1], "when": "preset", "variant": "margin", "text": "A robot that drives through books each square for 2.2 seconds.", "basis": "One meter of square and 0.94 meters of robot at 1 meter a second, plus 0.15 seconds before and after: 1 + 0.94 + 0.3 = 2.24.", "checks": [{ "field": "booked", "eq": 2.2 }] },
+    { "id": "conflict", "kind": "derived", "steps": [2], "when": "preset", "variant": "margin", "text": "Both want the square in the middle for the same 2.2 seconds.", "basis": "Both arrive at the same moment, so the two bookings of 2.24 seconds cover each other.", "checks": [{ "field": "shared", "eq": 2.2 }, { "field": "free", "eq": false }] },
+    { "id": "waits", "kind": "derived", "steps": [3], "when": "preset", "variant": "margin", "text": "With a wait of 3 seconds, the second robot books the square after the first has left it.", "basis": "The first booking lasts 2.24 seconds, and 3 is more.", "checks": [{ "field": "free", "eq": true }, { "field": "wait", "eq": 3 }] },
+    { "id": "shortest", "kind": "derived", "steps": [4], "when": "success", "text": "The shortest wait on the slider is 2.25 seconds. With 2 seconds the robots would not touch, but the margin would be gone.", "basis": "One booking lasts 2.24 seconds. After a wait of 2 seconds, 0.24 seconds are still shared. The robots themselves are clear after 1.88.", "checks": [{ "field": "free", "eq": true }, { "field": "wait", "eq": 2.25 }, { "field": "margin", "eq": 0.15 }] }
+  ],
+  "cases": [
+    { "id": "no-plan", "claim": "crash", "step": 0, "variant": "margin", "params": { "wait": 0 }, "basis": "3 − 0.94 = 2.06.", "checks": [{ "field": "touchAt", "eq": 2.1 }, { "field": "touches", "eq": true }] },
+    { "id": "one-booking", "claim": "booked", "step": 1, "variant": "margin", "params": { "wait": 0 }, "basis": "1.94 + 0.3 = 2.24.", "checks": [{ "field": "booked", "eq": 2.2 }] },
+    { "id": "same-time", "claim": "conflict", "step": 2, "variant": "margin", "params": { "wait": 0 }, "basis": "The same booking twice.", "checks": [{ "field": "shared", "eq": 2.2 }, { "field": "free", "eq": false }] },
+    { "id": "three-seconds", "claim": "waits", "step": 3, "variant": "margin", "params": { "wait": 3 }, "basis": "3 is more than 2.24.", "checks": [{ "field": "free", "eq": true }] },
+    { "id": "shortest-wait", "claim": "shortest", "step": 4, "variant": "margin", "params": { "wait": 2.25 }, "accepted": true, "basis": "2.25 is more than 2.24.", "checks": [{ "field": "free", "eq": true }, { "field": "margin", "eq": 0.15 }] },
+    { "id": "too-short", "claim": "shortest", "step": 4, "variant": "margin", "params": { "wait": 2 }, "accepted": false, "basis": "2.24 − 2 = 0.24 seconds are shared.", "checks": [{ "field": "free", "eq": false }, { "field": "touches", "eq": false }] },
+    { "id": "longer-than-needed", "claim": "shortest", "step": 4, "variant": "margin", "params": { "wait": 2.5 }, "accepted": false, "basis": "It works, but 2.25 is enough.", "checks": [{ "field": "free", "eq": true }] }
+  ]
+}

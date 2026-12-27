@@ -1,0 +1,24 @@
+{
+  "limits": [
+    "A teaching model: straight down, no wind, constant mass, and no air drag while it brakes. The simulation on the project page has all of them, and 6,000 kilograms of fuel that burn away.",
+    "The stage and its numbers are illustrative. They are not those of a real rocket.",
+    "The descent is shown three times faster than it is. The height scale beside the rocket is not to the same scale as the rocket."
+  ],
+  "claims": [
+    { "id": "drawing", "kind": "illustrative", "steps": [0, 1, 2, 3, 4], "text": "A 47 meter stage beside a scale of its height, with a gold mark where the engine starts.", "basis": "Drawn for this site, with the size of the stage in the simulation: 47 meters." },
+    { "id": "fall", "kind": "simulated", "steps": [0], "when": "preset", "variant": "corrected", "text": "The stage falls at 200 meters a second when the engine starts. Starting later saves fuel.", "basis": "Chosen start: 200 m/s. The same stop needs less fuel when it takes less time, because the engine also holds the weight during that time. From 2,000 meters it takes 20 seconds.", "checks": [{ "field": "seconds", "eq": 20 }] },
+    { "id": "late", "kind": "simulated", "steps": [1], "when": "preset", "variant": "fixed", "text": "Started at 1,500 meters with 75 percent power, the stage still falls at 97 meters a second when it reaches the ground. It would have needed 1,962 meters.", "basis": "Braking: 0.75 × 800,000 / 30,000 − 9.81 = 10.19 m/s². The way to a stop is 200² / (2 × 10.19) = 1,962. After 1500: √(200² − 2 × 10.19 × 1500) = 97.", "checks": [{ "field": "hitsAt", "eq": 97 }, { "field": "distance", "eq": 1962 }] },
+    { "id": "early", "kind": "simulated", "steps": [2], "when": "preset", "variant": "fixed", "text": "Started at 2,500 meters, it stops 538 meters above the ground. It cannot hover there: the lowest power pushes with 31 tonnes, and the stage weighs 30.", "basis": "2500 − 1962 = 538. 38 percent of 800,000 newtons is the weight of 31 tonnes.", "checks": [{ "field": "stopsAt", "eq": 538 }, { "field": "lowestPushTonnes", "eq": 31 }, { "field": "weightTonnes", "eq": 30 }] },
+    { "id": "correct", "kind": "simulated", "steps": [3], "when": "preset", "variant": "corrected", "text": "From 2,000 meters it needs 74 percent power, and arrives at the ground with no speed left.", "basis": "30,000 × (9.81 + 200² / (2 × 2000)) / 800,000 = 0.74.", "checks": [{ "field": "powerPct", "eq": 74 }, { "field": "lands", "eq": true }] },
+    { "id": "last", "kind": "simulated", "steps": [4], "when": "success", "text": "1,200 meters is the last chance. The engine needs 99 percent of its power. At 1,150 meters even full power is not enough.", "basis": "30,000 × (9.81 + 200² / (2 × 1200)) / 800,000 = 0.99, and with 1150 it is 1.02.", "checks": [{ "field": "lands", "eq": true }, { "field": "powerPct", "eq": 99 }] }
+  ],
+  "cases": [
+    { "id": "twenty-seconds", "claim": "fall", "step": 0, "variant": "corrected", "params": { "startAt": 2000 }, "basis": "Twice 2,000 meters divided by 200 meters a second is 20 seconds.", "checks": [{ "field": "seconds", "eq": 20 }] },
+    { "id": "too-late", "claim": "late", "step": 1, "variant": "fixed", "params": { "startAt": 1500, "power": 75 }, "basis": "√(40,000 − 30,580) = 97.", "checks": [{ "field": "hitsAt", "eq": 97 }, { "field": "distance", "eq": 1962 }] },
+    { "id": "too-early", "claim": "early", "step": 2, "variant": "fixed", "params": { "startAt": 2500, "power": 75 }, "basis": "2500 − 1962 = 538.", "checks": [{ "field": "stopsAt", "eq": 538 }, { "field": "lowestPushTonnes", "eq": 31 }, { "field": "weightTonnes", "eq": 30 }] },
+    { "id": "exact", "claim": "correct", "step": 3, "variant": "corrected", "params": { "startAt": 2000 }, "basis": "200² / (2 × 2000) = 10 m/s² of braking, plus the weight.", "checks": [{ "field": "powerPct", "eq": 74 }, { "field": "lands", "eq": true }] },
+    { "id": "last-chance", "claim": "last", "step": 4, "variant": "corrected", "params": { "startAt": 1200 }, "accepted": true, "basis": "It needs 0.99 of full power.", "checks": [{ "field": "lands", "eq": true }, { "field": "powerPct", "eq": 99 }] },
+    { "id": "one-step-later", "claim": "last", "step": 4, "variant": "corrected", "params": { "startAt": 1150 }, "accepted": false, "basis": "It would need 1.02 of full power.", "checks": [{ "field": "lands", "eq": false }] },
+    { "id": "one-step-earlier", "claim": "last", "step": 4, "variant": "corrected", "params": { "startAt": 1250 }, "accepted": false, "basis": "It lands, but it could have waited longer.", "checks": [{ "field": "lands", "eq": true }] }
+  ]
+}
