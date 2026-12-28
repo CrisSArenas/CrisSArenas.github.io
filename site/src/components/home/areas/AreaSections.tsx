@@ -4,7 +4,7 @@ import { bySlug, statFor } from '@/data/projects';
 import { engBySlug } from '@/data/engineering';
 
 /* the 3D code is fetched only when the visitor comes close to it; the space for it is there from the start */
-const Wealth = lazy(() => import('./WealthVisual')), Agents = lazy(() => import('./AgentsVisual')), Arm = lazy(() => import('./ArmVisual'));
+const Wealth = lazy(() => import('./WealthVisual')), Team = lazy(() => import('./TeamVisual')), Arm = lazy(() => import('./ArmVisual'));
 function Close({ children, className }: { children: ReactNode; className: string }) {
   const box = useRef<HTMLDivElement>(null), [close, setClose] = useState(false);
   useEffect(() => {
@@ -16,9 +16,9 @@ function Close({ children, className }: { children: ReactNode; className: string
   return <div ref={box} className={className}>{close && <Suspense fallback={null}>{children}</Suspense>}</div>;
 }
 
-interface Card { title: string; text: string; href: string; real?: boolean; stat?: { value: string; label: string } }
+interface Card { title: string; text: string; href: string; stat?: { value: string; label: string } }
 const work = (slug: string): Card => { const p = bySlug(slug)!; return { title: p.title, text: p.summary, href: `/work/${slug}/`, stat: statFor(p) }; };
-const built = (slug: string, long = false): Card => { const e = engBySlug(slug)!; return { title: e.title, text: long ? e.summary : e.line, href: e.url, real: e.real, stat: e.result }; };
+const built = (slug: string, long = false): Card => { const e = engBySlug(slug)!; return { title: e.title, text: long ? e.summary : e.line, href: e.url, stat: e.result }; };
 
 interface Area { id: string; title: string; intro: string; cards: Card[]; all: { href: string; label: string }; open: { href: string; label: string }; Visual: ComponentType; room: string }
 const AREAS: Area[] = [
@@ -27,10 +27,10 @@ const AREAS: Area[] = [
     cards: ['family-office-portfolio', 'manager-selection-copilot', 'portfolio-risk-performance'].map(work), all: { href: '/work/', label: 'See all investing projects' }, open: { href: '/family-office-portfolio.html', label: 'Open the full family office tool' }, Visual: Wealth, room: 'min-h-[620px] sm:min-h-[640px]' },
   { id: 'ai', title: 'AI engineering & security',
     intro: 'Agents that plan, calculate and check each other, inside limits they cannot change. Security is part of the design from the first day: few permissions, protection against hidden instructions, and a person who decides.',
-    cards: [work('ai-engineering-lab'), work('agentic-portfolio-monitor'), built('sentinel', true)], all: { href: '/ai/', label: 'See all AI projects' }, open: { href: '/ai-engineering-lab.html', label: 'Look inside a complete agent system' }, Visual: Agents, room: 'min-h-[660px] sm:min-h-[680px]' },
+    cards: [work('ai-engineering-lab'), work('agentic-portfolio-monitor'), built('sentinel', true)], all: { href: '/ai/', label: 'See all AI projects' }, open: { href: '/ai-engineering-lab.html', label: 'Look inside a complete agent system' }, Visual: Team, room: 'min-h-[610px] sm:min-h-[600px]' },
   { id: 'robotics', title: 'Embedded systems, robotics and edge AI',
     intro: 'Beyond my professional work, this is my passion. I pursue it through independent engineering projects, with the same attention to security and testing.',
-    cards: [built('robotic-arm'), built('rocket-landing'), built('flight-controller', true)], all: { href: '/lab/', label: 'See all robotics projects' }, open: { href: '/lab/robotic-arm/', label: 'Give it your own commands, or take a joint apart' }, Visual: Arm, room: 'min-h-[620px] sm:min-h-[640px]' }
+    cards: [built('robotic-arm'), built('warehouse-fleet'), built('flight-controller', true)], all: { href: '/lab/', label: 'See all robotics projects' }, open: { href: '/lab/robotic-arm/', label: 'Try every instruction, or take a joint apart' }, Visual: Arm, room: 'min-h-[620px] sm:min-h-[640px]' }
 ];
 
 function ProjectCard({ c, first }: { c: Card; first: boolean }) {
@@ -38,7 +38,6 @@ function ProjectCard({ c, first }: { c: Card; first: boolean }) {
     <a href={c.href} className={`work-card surface group block no-underline ${first ? 'p-5 sm:p-6' : 'px-5 py-4 sm:px-6'}`}>
       <span className={`flex items-start justify-between gap-4 font-semibold leading-snug tracking-[-.015em] text-ink ${first ? 'text-[19px]' : 'text-[16.5px]'}`}>{c.title}<Arrow className="mt-1.5 shrink-0 text-teal" /></span>
       <span className="mt-1.5 block text-[14.5px] leading-relaxed text-muted">{c.text}</span>
-      {c.real && <span className="mt-2 block text-[13.5px] text-sand-ink">Real project</span>}
       {first && c.stat && <span className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-4"><span className="num text-[22px] font-semibold leading-none tracking-tight text-ink">{c.stat.value}</span><span className="text-[13.5px] leading-snug text-muted">{c.stat.label}</span></span>}
     </a>
   );

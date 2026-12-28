@@ -44,7 +44,6 @@ function Machine({ p, first }: { p: EngProject; first: boolean }) {
       <span className={`block ${first ? '' : p.poster ? 'mt-5' : 'border-t border-line pt-6'}`}>
         <span className={`flex items-center gap-2.5 font-semibold tracking-[-.025em] text-ink ${first ? 'text-[clamp(1.6rem,3vw,2.3rem)]' : 'text-[1.4rem]'}`}>{p.title}<Arrow className="text-teal" /></span>
         <span className={`mt-2 block max-w-[46ch] leading-relaxed text-muted ${first ? 'text-[17px]' : 'text-[15.5px]'}`}>{p.line}</span>
-        {p.real && <span className="mt-3 block text-[14px] text-sand-ink">Real project</span>}
       </span>
     </motion.a>
   );

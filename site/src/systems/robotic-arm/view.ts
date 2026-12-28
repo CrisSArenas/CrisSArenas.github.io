@@ -3,7 +3,7 @@ import type { StageApi, StageOptions } from '@/three/stage';
 import { makeArm } from '@/three/models/arm.js';
 import { makeJoint } from '@/three/models/joint.js';
 import { mat, rbox, M } from '@/three/parts.js';
-import { ArmRun, ZONE, between, reach } from './sim.ts';
+import { ArmRun, ZONE, between, forward, reach, type Pose } from './sim.ts';
 
 export const PALETTE = { shell: 0xe8edef, cap: 0xc8a66b, dark: 0x46515b };
 const CUBES: Record<string, number> = { red: 0xb5483a, teal: 0x3aa593, gold: 0xc8a66b, steel: 0x8b949b };
@@ -43,7 +43,7 @@ export function setupArm(s: StageApi, view: (v: ArmView) => void) {
     clearPath();
     if (!run.plan) return;
     const pts: any[] = [];
-    for (const l of run.plan.legs) for (let i = 0; i <= 24; i++) pts.push(new THREE.Vector3(...between(l.from, l.to, i / 24)));
+    for (const l of run.plan.legs) for (let i = 0; i <= 24; i++) pts.push(new THREE.Vector3(...(l.joints ? forward(l.joints.from.map((v, j) => v + (l.joints!.to[j]! - v) * i / 24) as Pose).tip : between(l.from, l.to, i / 24))));
     const clean = pts.filter((p, i) => !i || p.distanceTo(pts[i - 1]) > .02);
     if (clean.length < 3) return;
     path = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(clean, false, 'catmullrom', .1), 220, .028, 8), new THREE.MeshBasicMaterial({ color: 0x4fc1b0, transparent: true, opacity: .75 }));

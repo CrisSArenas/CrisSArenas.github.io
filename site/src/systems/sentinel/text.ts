@@ -1,7 +1,7 @@
 import type { EngProject } from '../types.ts';
 
 export const text: EngProject = {
-  slug: 'sentinel', url: '/work/sentinel/', group: 'AI security', title: 'Sentinel', real: true,
+  slug: 'sentinel', url: '/work/sentinel/', group: 'AI security', title: 'Sentinel',
   line: 'Scan an infected computer, and see what it finds, why, and what it recommends.',
   summary: 'A Windows security audit tool that finds malware, spyware and stalkerware, and uses AI to explain what it found without ever seeing the files.',
   result: { value: 'Metadata only', label: 'What the AI receives, with secrets removed first' },

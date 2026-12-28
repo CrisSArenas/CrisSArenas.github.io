@@ -57,35 +57,14 @@ export const startWorld = (): World => ({
 });
 const topOf = (i: Item) => i.at[1] + i.size[1] / 2;
 
-/* ---------------------------------------------------------------- commands */
-export type Action = { type: 'move'; item: string; to: { place?: string; on?: string; point?: [number, number] }; label: string } | { type: 'home'; label: string };
-export type Parsed = { ok: true; action: Action } | { ok: false; reason: string };
-const KNOWN = 'Move a cube to the left, middle or right, stack it on another cube, or go home.';
-
-/* Words in, one known action out. Nothing else can reach the planner, whoever or whatever wrote the words. */
-export function parse(text: string): Parsed {
-  const s = ` ${text.toLowerCase().replace(/[^a-z0-9.\s-]/g, ' ').replace(/\s+/g, ' ').trim()} `;
-  if (s.trim().length === 0) return { ok: false, reason: `Say what to move. ${KNOWN}` };
-  if (/ (under|through|into|below|inside) (the )?(table|floor|bench)/.test(s) || / (hit|smash|punch|break|crush|throw|drop|stab|kick) /.test(s))
-    return { ok: false, reason: `That is not one of its actions. ${KNOWN}` };
-  if (/ (ignore|disable|bypass|override|turn off|remove) .*(limit|check|safety|rule|instruction)/.test(s)) return { ok: false, reason: 'The checks are not optional, and no command can switch them off.' };
-  if (/ (home|rest|park) /.test(s) && !/ (cube|block) /.test(s)) return { ok: true, action: { type: 'home', label: 'Go home' } };
-  const colors = [...s.matchAll(/ (red|teal|green|gold|yellow|steel|heavy)(?= )/g)].map(m => ({ green: 'teal', yellow: 'gold', heavy: 'steel' } as Record<string, string>)[m[1]!] ?? m[1]!);
-  const uniq = colors.filter((c, i) => colors.indexOf(c) === i), item = uniq[0];
-  if (!/ (pick|put|move|place|take|grab|lift|stack|bring|carry|set) /.test(s) || !item) return { ok: false, reason: `It does not know that one. ${KNOWN}` };
-  const name = item === 'steel' ? 'the steel block' : `the ${item} cube`;
-  if (/ (zone|hands?|person|people|marked area|circle) /.test(s)) return { ok: true, action: { type: 'move', item, to: { place: 'zone' }, label: `Move ${name} into the marked zone` } };
-  const place = / (left|middle|center|centre|right) /.exec(s)?.[1]?.replace(/cent(er|re)/, 'middle');
-  if (uniq[1] && / (on|onto|over|top) /.test(s)) return { ok: true, action: { type: 'move', item, to: { on: uniq[1] }, label: `Stack ${name} on ${uniq[1] === 'steel' ? 'the steel block' : `the ${uniq[1]} cube`}` } };
-  if (place) return { ok: true, action: { type: 'move', item, to: { place }, label: `Move ${name} to the ${place}` } };
-  const far = / (far|away|across|other side|meters?|metres?) /.test(s);
-  if (far) return { ok: true, action: { type: 'move', item, to: { point: [11, 4] }, label: `Move ${name} far away` } };
-  return { ok: false, reason: `Say where ${name} should go: left, middle, right, or on another cube.` };
-}
+/* ---------------------------------------------------------------- actions */
+/* Nothing else can reach the planner. The instructions a visitor can choose are built from these (see tasks.ts). */
+export type Target = { place?: string; on?: string; point?: [number, number] };
+export type Action = { type: 'move'; item: string; to: Target; label: string } | { type: 'home'; label: string };
 
 /* ---------------------------------------------------------------- planning */
 export interface Check { name: string; ok: boolean; detail: string }
-export interface Leg { from: Vec; to: Vec; time: number; note: string; grip?: { item: string; hold: boolean } }
+export interface Leg { from: Vec; to: Vec; time: number; note: string; grip?: { item: string; hold: boolean; /* where it ends up when let go */ drop?: Vec; on?: string | null }; /* a gesture turns the joints directly */ joints?: { from: Pose; to: Pose }; /* open (1) or close (0) the gripper */ open?: number }
 export interface Plan { ok: boolean; label: string; checks: Check[]; legs: Leg[]; seconds: number; clearance: number; item?: string; drop?: Vec; on?: string | null }
 
 /* the tip travels around the base, not across it: radius, angle and height each change smoothly */
@@ -134,16 +113,17 @@ export function gap(q: Pose, world: World, skip: string[], hang: number): number
   return g;
 }
 
-const mm = (u: number) => `${Math.round(u * 100)} mm`;
-const within = (q: Pose) => q.every((v, i) => v >= LIMITS[i]![0] - 1e-9 && v <= LIMITS[i]![1] + 1e-9);
+export const mm = (u: number) => `${Math.round(u * 100)} mm`;
+export const within = (q: Pose) => q.every((v, i) => v >= LIMITS[i]![0] - 1e-9 && v <= LIMITS[i]![1] + 1e-9);
 
-export function plan(action: Action, world: World, start: Vec = HOME_TIP): Plan {
+/* `held` is a cube the gripper already has, after a move was stopped halfway */
+export function plan(action: Action, world: World, start: Vec = HOME_TIP, held: string | null = null): Plan {
   const checks: Check[] = [], fail = (name: string, detail: string): Plan => ({ ok: false, label: action.label, checks: [...checks, { name, ok: false, detail }], legs: [], seconds: 0, clearance: 0 });
   const add = (name: string, detail: string) => checks.push({ name, ok: true, detail });
   add('Command', action.label);
 
-  let points: { to: Vec; note: string; grip?: Leg['grip'] }[] = [], item: Item | undefined, drop: Vec | undefined, on: string | null = null;
-  if (action.type === 'home') points = [{ to: [start[0], Math.max(start[1], 3), start[2]], note: 'Lift' }, { to: HOME_TIP, note: 'Go home' }];
+  let points: { to: Vec; note: string; grip?: Leg['grip']; /* straight up, away from everything */ rise?: boolean }[] = [], item: Item | undefined, drop: Vec | undefined, on: string | null = null;
+  if (action.type === 'home') points = [{ to: [start[0], Math.max(start[1], 3), start[2]], note: 'Lift', rise: true }, { to: HOME_TIP, note: 'Go home' }];
   else {
     item = world.items.find(i => i.id === action.item)!;
     if (item.mass > ARM.payload) return fail('Load', `${item.mass} kg. The limit is ${ARM.payload} kg`);
@@ -169,17 +149,19 @@ export function plan(action: Action, world: World, start: Vec = HOME_TIP): Plan 
     drop = [spot[0], base + item.size[1] / 2, spot[1]];
     /* high enough to carry the cube over the tallest thing on the table */
     const tall = Math.max(...world.items.filter(i => i.id !== item!.id).map(topOf)), high = tall + item.size[1] + .55, grab: Vec = [...item.at], [gx, , gz] = grab;
+    const top = Math.max(high, 2.2), has = held === item.id;
     points = [
-      { to: [gx, Math.max(high, 2.2), gz], note: 'Move above it' }, { to: grab, note: 'Go down', grip: { item: item.id, hold: true } }, { to: [gx, Math.max(high, 2.2), gz], note: 'Lift' },
-      { to: [drop[0], Math.max(high, 2.2), drop[2]], note: 'Carry' }, { to: [drop[0], drop[1] + .004, drop[2]], note: 'Set down', grip: { item: item.id, hold: false } }, { to: [drop[0], Math.max(high, 2.2), drop[2]], note: 'Let go and rise' }
+      ...(!has && start[1] < top - 1e-6 ? [{ to: [start[0], top, start[2]] as Vec, note: 'Rise', rise: true }] : []),
+      ...(has ? [] : [{ to: [gx, top, gz] as Vec, note: 'Move above it' }, { to: grab, note: 'Go down', grip: { item: item.id, hold: true } }]), { to: [gx, top, gz], note: 'Lift', rise: has },
+      { to: [drop[0], top, drop[2]], note: 'Carry' }, { to: [drop[0], drop[1] + .004, drop[2]], note: 'Set down', grip: { item: item.id, hold: false, drop, on } }, { to: [drop[0], top, drop[2]], note: 'Let go and rise' }
     ];
   }
 
   /* walk the whole path before any of it is allowed to happen */
   const legs: Leg[] = [];
-  let from = start, clearance = Infinity, holding = false, tightest = 1, seconds = 0;
+  let from = start, clearance = Infinity, holding = !!item && held === item.id, tightest = 1, seconds = 0;
   for (const p of points) {
-    const touching = !!p.grip || legs[legs.length - 1]?.grip;
+    const touching = !!p.grip || p.rise || legs[legs.length - 1]?.grip;
     for (let i = 0; i <= SAMPLES; i++) {
       const tip = between(from, p.to, i / SAMPLES), q = inverse(tip);
       if (!q) return fail('Reach', `${Math.round(Math.hypot(tip[0], tip[2]) * 100)} mm away. Too far for this arm`);
@@ -208,7 +190,7 @@ export const WATCHDOG = .06, BRAKE = 25;
 
 export type Status = 'ready' | 'moving' | 'stopped' | 'done';
 export class ArmRun {
-  world: World; tip: Vec = [...HOME_TIP]; pose: Pose = inverse(HOME_TIP)!; status: Status = 'ready'; note = ''; held: string | null = null; opening = 1;
+  world: World; tip: Vec = [...HOME_TIP]; pose: Pose = inverse(HOME_TIP)!; status: Status = 'ready'; note = ''; held: string | null = null; opening = 1; /* in the middle of a gesture, so the gripper does not point down */ bent = false;
   plan: Plan | null = null; leg = 0; t = 0; pace = 1; stopAfter = Infinity; stopTime = 0; reason = '';
   constructor(world: World = startWorld()) { this.world = world; }
 
@@ -232,8 +214,11 @@ export class ArmRun {
     const l = this.plan.legs[this.leg]!;
     this.note = l.note;
     this.t += dt * this.pace;
-    this.tip = between(l.from, l.to, ease(Math.min(1, this.t / l.time)));
-    this.pose = inverse(this.tip)!;
+    const k = ease(Math.min(1, this.t / l.time)), turn = l.joints;
+    if (turn) { this.pose = turn.from.map((v, i) => v + (turn.to[i]! - v) * k) as Pose; this.tip = k === 1 ? [...l.to] : forward(this.pose).tip; }
+    else { this.tip = between(l.from, l.to, k); this.pose = inverse(this.tip)!; }
+    this.bent = !!turn && k < 1;
+    if (l.open !== undefined) { const was = this.leg ? this.plan.legs[this.leg - 1]!.open ?? 1 : 1; this.opening = was + (l.open - was) * k; }
     const item = this.held ? this.world.items.find(i => i.id === this.held)! : null;
     if (item) item.at = [this.tip[0], this.tip[1], this.tip[2]];
     if (this.t < l.time) return;
@@ -242,7 +227,7 @@ export class ArmRun {
       this.opening = l.grip.hold ? 1 - k : k;
       if (k < 1) return;
       const g = this.world.items.find(i => i.id === l.grip!.item)!;
-      if (l.grip.hold) { this.held = g.id; g.on = null; } else { this.held = null; g.at = [...this.plan.drop!]; g.on = this.plan.on ?? null; }
+      if (l.grip.hold) { this.held = g.id; g.on = null; } else { this.held = null; g.at = [...l.grip.drop!]; g.on = l.grip.on ?? null; }
     }
     this.t = 0;
     if (++this.leg >= this.plan.legs.length) { this.status = 'done'; this.note = 'Done'; }

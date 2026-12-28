@@ -23,7 +23,7 @@ export function ProjectPage({ p }: { p: EngProject }) {
           <nav aria-label="Breadcrumb" className="mb-8 text-[13.5px]"><a href={p.back.href} className="text-muted no-underline transition-colors hover:text-ink">← {p.back.label}</a></nav>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, ease }} className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
             <div><h1 id="proj-h" className="display max-w-[18ch] text-[clamp(2.5rem,5.6vw,4.4rem)] text-ink">{p.title}</h1><p className="lede mt-5 max-w-[56ch]">{p.line}</p></div>
-            <p className="text-[14px] text-sand-ink">{p.real ? 'Real project, built independently' : 'Independent project'}</p>
+            <p className="text-[14px] text-sand-ink">Independent project</p>
           </motion.div>
           {Demo && <div className="mt-10 md:mt-12"><Suspense fallback={<div className="min-h-[560px]" />}><Demo /></Suspense></div>}
         </div>

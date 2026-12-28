@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LiveView } from '@/three/LiveView';
 import { ARM_STAGE, JOINT_STAGE, PARTS, setupArm, setupJoint, type ArmView, type JointView } from './view';
-import { parse, plan, type Check, type Status } from './sim.ts';
+import { type Check, type Status } from './sim.ts';
+import { INSTRUCTIONS, carryOut } from './tasks.ts';
+import { InstructionList } from './InstructionList';
 
-const TRY = ['Put the red cube on the right', 'Stack the teal cube on the gold cube', 'Lift the steel block to the left', 'Put the gold cube in the marked zone', 'Reach through the table'];
 const small = 'h-9 rounded-full px-3.5 text-[13px] ring-1 ring-inset transition-colors';
 
 function useArm() {
   const view = useRef<ArmView | null>(null), [status, setStatus] = useState<Status>('ready'), [note, setNote] = useState(''), [checks, setChecks] = useState<Check[]>([]), [time, setTime] = useState(0);
   const sync = useCallback(() => { const r = view.current!.run; setStatus(r.status); setNote(r.status === 'stopped' ? `${r.reason}. It stopped in ${Math.round(r.stopTime * 1000)} ms and is holding still.` : r.note); }, []);
   const ready = useCallback((v: ArmView) => { view.current = v; v.onChange(sync); }, [sync]);
-  const send = (text: string) => {
+  const send = (id: string) => {
     const v = view.current;
     if (!v || v.run.status === 'moving') return;
-    const p = parse(text);
-    if (!p.ok) { setChecks([{ name: 'Command', ok: false, detail: p.reason }]); setTime(0); return; }
-    const made = plan(p.action, v.run.world, v.run.tip);
+    const made = carryOut(id, v.run);
     setChecks(made.checks); setTime(made.seconds);
     if (v.run.start(made)) v.showPath();
     sync();
@@ -23,23 +22,16 @@ function useArm() {
   return { ready, send, status, note, checks, time, halt: (w: 'stop' | 'link') => view.current?.run.halt(w), reset: () => { view.current?.reset(); setChecks([]); }, reach: (on: boolean) => view.current?.showReach(on) };
 }
 
-function Command({ arm, id }: { arm: ReturnType<typeof useArm>; id: string }) {
-  const [text, setText] = useState(TRY[0]!), moving = arm.status === 'moving';
+function Command({ arm }: { arm: ReturnType<typeof useArm> }) {
+  const [last, setLast] = useState<string | null>(null), moving = arm.status === 'moving';
   return (
-    <form onSubmit={e => { e.preventDefault(); arm.send(text); }}>
-      <label htmlFor={id} className="block text-[14px] font-medium text-ink">Tell the arm what to do</label>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <input id={id} value={text} onChange={e => setText(e.target.value)} autoComplete="off" maxLength={120} className="h-12 min-w-0 flex-[1_1_250px] rounded-xl border border-line-strong bg-page px-4 text-[15px] text-ink outline-none focus-visible:border-teal" />
-        {moving ? <button type="button" onClick={() => arm.halt('stop')} className="h-12 rounded-xl bg-neg px-6 text-[15px] font-medium text-page">Stop</button>
-          : <button type="submit" className="h-12 rounded-xl bg-btn px-6 text-[15px] font-medium text-btn-ink">Move</button>}
-      </div>
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5" aria-label="Examples">
-        {TRY.slice(1).map(t => <li key={t}><button type="button" disabled={moving} onClick={() => { setText(t); arm.send(t); }} className="py-0.5 text-left text-[13px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-teal disabled:opacity-50">{t}</button></li>)}
-      </ul>
-    </form>
+    <div className="flex gap-2">
+      <InstructionList chosen={INSTRUCTIONS.find(i => i.id === last)?.label ?? null} disabled={moving} onPick={id => { setLast(id); arm.send(id); }} />
+      {moving && <button type="button" onClick={() => arm.halt('stop')} className="h-12 shrink-0 rounded-xl bg-neg px-6 text-[15px] font-medium text-page">Stop</button>}
+    </div>
   );
 }
-const IDLE: Check[] = [{ name: 'Command', ok: true, detail: 'Is it something it knows how to do?' }, { name: 'Load', ok: true, detail: 'Can it carry the weight?' }, { name: 'Path', ok: true, detail: 'Is the whole way there clear?' }];
+const IDLE: Check[] = [{ name: 'Load', ok: true, detail: 'Can it carry the weight?' }, { name: 'Path', ok: true, detail: 'Is the whole way there clear?' }, { name: 'Marked zone', ok: true, detail: 'Does it stay away from people?' }];
 function Checks({ arm }: { arm: ReturnType<typeof useArm> }) {
   const idle = !arm.checks.length, bad = arm.checks.find(c => !c.ok);
   return (
@@ -64,7 +56,7 @@ export function ArmPanel() {
   return (
     <div>
       <LiveView options={{ ...ARM_STAGE, width: 13.5, look: [-.3, 2.7, 1.4] }} setup={s => setupArm(s, arm.ready)} poster="/assets/images/machines/arm.webp" label="A six-joint robotic arm at a table with colored cubes" className="-mx-2 h-[300px] sm:h-[330px]" />
-      <div className="mt-3"><Command arm={arm} id="arm-cmd-home" /></div>
+      <div className="mt-3"><Command arm={arm} /></div>
       <Checks arm={arm} />
     </div>
   );
@@ -104,7 +96,7 @@ export default function ArmDemo() {
           <button type="button" className={`${small} text-muted ring-line-strong hover:text-ink`} onClick={arm.reset}>Start again</button>
         </div>
       </div>
-      <div><Command arm={arm} id="arm-cmd" /><Checks arm={arm} /></div>
+      <div><Command arm={arm} /><Checks arm={arm} /></div>
     </div>
   );
 }

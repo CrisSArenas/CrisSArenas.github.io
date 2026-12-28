@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { parse, plan, type Plan } from '@/systems/robotic-arm/sim.ts';
+import type { Plan } from '@/systems/robotic-arm/sim.ts';
+import { carryOut } from '@/systems/robotic-arm/tasks.ts';
 import { JOINTS, TASKS, UNSAFE } from './arm';
 import { HOME_ARM, setupHomeArm, type ArmHandle } from './arm-view';
 import { Note, Stage3D, main, quiet } from './Stage3D';
@@ -9,13 +10,11 @@ export default function ArmVisual() {
   const [id, setId] = useState<string | null>(null), [state, setState] = useState<State>({ is: 'idle' }), handle = useRef<ArmHandle | null>(null), next = useRef({ task: 0, unsafe: 0 });
   const joint = JOINTS.find(j => j.id === id), moving = state.is === 'moving';
   const choose = (x: string | null) => { setId(x); if (x) setState(s => s.is === 'moving' ? s : { is: 'idle' }); };
-  const ask = (task: string) => {
+  const ask = (what: string) => {
     const v = handle.current?.view;
     if (!v) return;
     setId(null);
-    const p = parse(task);
-    if (!p.ok) { setState({ is: 'refused', task, why: p.reason.split('. ')[0]! }); return; }
-    const made = plan(p.action, v.run.world, v.run.tip);
+    const made = carryOut(what, v.run), task = made.label;
     if (!v.run.start(made)) { setState({ is: 'refused', task, why: made.checks.at(-1)!.detail }); return; }
     v.showPath(); setState({ is: 'moving', task, plan: made });
   };

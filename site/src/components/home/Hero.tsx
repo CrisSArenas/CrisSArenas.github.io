@@ -27,7 +27,7 @@ const TABS: { id: PanelTab; label: string; title: string }[] = [
   { id: 'ai', label: 'AI engineering', title: 'Agents that check each other' },
   { id: 'portfolio', label: 'Portfolio', title: 'Build a portfolio' },
   { id: 'security', label: 'AI security', title: 'Try to break it' },
-  { id: 'robotics', label: 'Robotics', title: 'Command the arm' },
+  { id: 'robotics', label: 'Robotics', title: 'Give the arm an instruction' },
   { id: 'hardware', label: 'Hardware', title: 'Inside a flight controller' }
 ];
 

@@ -12,6 +12,10 @@ describe('the detector', () => {
     FAULTS.forEach(fault => { for (let i = 0; i < 12; i++) { n++; const speed = 18 + i * 1.2; if (d.hear(record({ fault, damage: fault === 'healthy' ? 0 : .8, speed, noise: .2, seed: 900 + i }), speed).fault !== fault) wrong++; } });
     expect(n).toBe(48); expect(wrong).toBeLessThanOrEqual(1);
   }, 30000);
+  it('reads the C code the same with Linux and with Windows line endings', () => {
+    const unix = source.replace(/\r/g, ''), x = record({ fault: 'outer', damage: .8, speed: 25, noise: .2, seed: 7 });
+    expect(new Detector(unix.replace(/\n/g, '\r\n')).hear(x, 25)).toEqual(new Detector(unix).hear(x, 25));
+  }, 30000);
   it('sees the knocks where the geometry of the bearing puts them', () => {
     const r = d.hear(record({ fault: 'outer', damage: 1, speed: 25, noise: 0, seed: 4 }), 25).rhythm, at = Math.round(KNOCKS.outer / .25) - 1;
     expect(r.indexOf(Math.max(...r.slice(2, 20)))).toBe(at);

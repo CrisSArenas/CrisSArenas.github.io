@@ -2,7 +2,7 @@
 export interface Safeguard { risk: string; prevents: string; tested: string }
 export interface EngProject {
   slug: string; url: string; group: 'AI security' | 'Robotics' | 'Embedded' | 'Edge AI'; title: string;
-  /* a project that exists outside this site */ real?: boolean;
+
   /* one sentence for cards and search engines */ summary: string;
   /* the line under the title: what a visitor sees and can do here */ line: string;
   /* one short result for cards */ result: { value: string; label: string };

@@ -1,8 +1,8 @@
 import type { EngProject } from '../types.ts';
 
 export const text: EngProject = {
-  slug: 'robotic-arm', url: '/lab/robotic-arm/', group: 'Robotics', title: 'Robotic arm', real: true,
-  line: 'Tell it what to do. It checks the whole move first, and refuses what it should not do.',
+  slug: 'robotic-arm', url: '/lab/robotic-arm/', group: 'Robotics', title: 'Robotic arm',
+  line: 'Give it an instruction. It checks the whole move first, and refuses what it should not do.',
   summary: 'A control studio for a desktop robotic arm: ordinary language in, a fully checked motion plan out, with the same planner driving the simulation and the hardware link.',
   result: { value: 'Checked first', label: 'The whole plan must pass before a motor turns' },
   tags: ['Inverse kinematics', 'Motion planning', 'ESP32', 'Claude API'], back: { href: '/lab/', label: 'Robotics and edge AI' }, poster: '/assets/images/machines/arm.webp', lesson: { href: '/assets/visuals/robotic-arm.html', label: 'Look inside one joint', title: 'Inside one joint', line: 'How a small, fast motor lifts a heavy arm: fifty turns become one.' },

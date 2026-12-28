@@ -20,7 +20,9 @@ const ROOT = { sqrtf: { type: 'f32' as const, call: (x: number) => Math.sqrt(x) 
 /* the reference: slower, and used by the tests and wherever a browser does not allow new code */
 export const interpret = (source: string): Chip => new Program(source, ROOT);
 
-function lex(source: string): Tok[] {
+function lex(text: string): Tok[] {
+  /* Windows ends its lines with two characters; the C code must read the same either way */
+  const source = text.replace(/\r/g, '');
   const defines = new Map<string, Tok[]>(), out: Tok[] = [];
   const scan = (s: string, line: number): Tok[] => {
     const list: Tok[] = [], re = /(\s+)|(\d+\.\d*(?:[eE][-+]?\d+)?[fF]?)|(0[xX][0-9a-fA-F]+[uUlL]*|\d+[uUlL]*)|([A-Za-z_]\w*)|(<<=|>>=|\+\+|--|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%=<>!&|^~?:;,()[\]{}])/gy;
