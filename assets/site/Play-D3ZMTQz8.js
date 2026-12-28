@@ -1,4 +1,4 @@
-import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{t}from"./run-DLAAwvC5.js";import{n,t as r}from"./jsx-runtime-C3cWAN_r.js";import{t as i}from"./agent-CTSEvzIx.js";import{n as a}from"./useSize-BWNuymGA.js";import{finalCode as o,n as s,r as c}from"./spec-D7xOO-xs.js";var l=e(n(),1),u=r(),d=Object.assign({"./run.json":t});function f(){let e=(0,l.useMemo)(()=>{let e=Object.values(d)[0]?.default,t=new c(s(e&&o(e.steps)||`module arbiter(input clk, input rst, input [3:0] req, input hold, output reg [3:0] grant);
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{t}from"./run-DLAAwvC5.js";import{n,t as r}from"./jsx-runtime-C3cWAN_r.js";import{t as i}from"./agent-ylfjAoxa.js";import{n as a}from"./useSize-BWNuymGA.js";import{finalCode as o,n as s,r as c}from"./spec-D7xOO-xs.js";var l=e(n(),1),u=r(),d=Object.assign({"./run.json":t});function f(){let e=(0,l.useMemo)(()=>{let e=Object.values(d)[0]?.default,t=new c(s(e&&o(e.steps)||`module arbiter(input clk, input rst, input [3:0] req, input hold, output reg [3:0] grant);
   reg [1:0] last;
   integer k;
   reg found;

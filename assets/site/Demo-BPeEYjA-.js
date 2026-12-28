@@ -1,4 +1,4 @@
-import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{n as t,t as n}from"./jsx-runtime-C3cWAN_r.js";import{E as r,P as i,W as a,X as o,Y as s,a as c,c as l,d as u,f as d,i as f,o as p,p as m,q as h,r as g,s as _,t as v,tt as y,u as b}from"./LiveView-DOXLmoHA.js";import{n as x,t as S}from"./tinyc-Dn7QmM0n.js";import{t as C}from"./drone-CsDdZ_vC.js";var w=e(t(),1),T=`/* flight.c: keeps a drone with four rotors level.\r
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{n as t,t as n}from"./jsx-runtime-C3cWAN_r.js";import{E as r,P as i,W as a,X as o,Y as s,a as c,c as l,d as u,f as d,i as f,o as p,p as m,q as h,r as g,s as _,t as v,tt as y,u as b}from"./LiveView-DOXLmoHA.js";import{n as x,t as S}from"./tinyc-CuritGEP.js";import{t as C}from"./drone-CsDdZ_vC.js";var w=e(t(),1),T=`/* flight.c: keeps a drone with four rotors level.\r
  *\r
  * The timer calls flight_step() 500 times a second. Each call reads two gyros\r
  * and an accelerometer, works out which way is up, and decides how hard each\r

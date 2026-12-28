@@ -17,7 +17,9 @@ interface Frame { vars: Map<string, Cell>[]; ret: Val }
 interface Fn { type: Type; params: { n: string; t: Type }[]; body: St | null; line: number }
 interface Tok { t: string; line: number; n?: Val }
 
-function lex(src: string): { toks: Tok[]; defines: Map<string, Tok[]> } {
+function lex(text: string): { toks: Tok[]; defines: Map<string, Tok[]> } {
+  /* Windows ends its lines with two characters; the C code must read the same either way */
+  const src = text.replace(/\r/g, '');
   const defines = new Map<string, Tok[]>(), toks: Tok[] = [];
   const scan = (s: string, line: number): Tok[] => {
     const out: Tok[] = [], re = /(\s+)|(\d+\.\d*(?:[eE][-+]?\d+)?[fF]?|\.\d+[fF]?)|(0[xX][0-9a-fA-F]+[uUlL]*|\d+[uUlL]*)|([A-Za-z_]\w*)|('(?:\\.|[^'])')|(<<=|>>=|\+\+|--|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|<<|>>|<=|>=|==|!=|&&|\|\||[-+*/%=<>!&|^~?:;,.()[\]{}])/gy;

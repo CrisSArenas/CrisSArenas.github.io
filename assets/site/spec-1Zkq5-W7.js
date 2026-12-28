@@ -1,4 +1,4 @@
-import{n as e,t}from"./tinyc-Dn7QmM0n.js";var n=`#include <stdint.h>
+import{n as e,t}from"./tinyc-CuritGEP.js";var n=`#include <stdint.h>
 
 // Cooling controller for a battery pack.
 // The timer calls tick() every 5 ms. Temperatures are in tenths of a degree.

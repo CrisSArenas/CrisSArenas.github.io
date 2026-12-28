@@ -1,4 +1,4 @@
-import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{n as t,t as n}from"./jsx-runtime-C3cWAN_r.js";import{B as r,F as i,P as a,_ as o,a as s,c,d as l,f as u,h as d,i as f,it as p,nt as m,o as h,p as g,q as _,r as v,s as y,st as b,t as x,tt as S,u as C}from"./LiveView-DOXLmoHA.js";import{t as w}from"./Slider-CsTK2bi2.js";import{n as T}from"./useSize-BWNuymGA.js";import{n as E}from"./tinyc-Dn7QmM0n.js";import{r as D,t as O}from"./stats-D2aHeKhO.js";var k=e(t(),1),A=`#include <stdint.h>\r
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{n as t,t as n}from"./jsx-runtime-C3cWAN_r.js";import{B as r,F as i,P as a,_ as o,a as s,c,d as l,f as u,h as d,i as f,it as p,nt as m,o as h,p as g,q as _,r as v,s as y,st as b,t as x,tt as S,u as C}from"./LiveView-DOXLmoHA.js";import{t as w}from"./Slider-CsTK2bi2.js";import{n as T}from"./useSize-BWNuymGA.js";import{n as E}from"./tinyc-CuritGEP.js";import{r as D,t as O}from"./stats-D2aHeKhO.js";var k=e(t(),1),A=`#include <stdint.h>\r
 \r
 // Machine fault detector: listens to a motor and says what is wrong with it.\r
 //\r
